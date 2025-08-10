@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeartWise - Tobacco Addiction Support</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 20px 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .addiction-nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .addiction-tab {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 12px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .addiction-tab:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+        }
+
+        .addiction-tab.active {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .assessment-section h3 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .assessment-section p {
+            margin-bottom: 30px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .question-group {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;
+            background: #fafafa;
+        }
+
+        .question-group h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .option:hover {
+            border-color: #4CAF50;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.2);
+        }
+
+        .option.selected {
+            background: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .guidance-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .guidance-section h3 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .guidance-section p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .guidance-section ul {
+            margin: 20px 0;
+            padding-left: 20px;
+        }
+
+        .guidance-section li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .risk-high {
+            border-left: 5px solid #dc3545;
+            padding-left: 20px;
+        }
+
+        .risk-medium {
+            border-left: 5px solid #ffc107;
+            padding-left: 20px;
+        }
+
+        .risk-low {
+            border-left: 5px solid #28a745;
+            padding-left: 20px;
+        }
+
+        .emergency-section {
+            background: #dc3545;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .emergency-section button {
+            background: white;
+            color: #dc3545;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 60px 15px 30px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-card {
+                padding: 25px;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .addiction-nav {
+                gap: 10px;
+            }
+            
+            .addiction-tab {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-button" onclick="window.location.href='proje.html'">← Back</button>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🚬 Tobacco Addiction Support</h1>
+            <p>Break free from tobacco and protect your heart health. Get personalized guidance and support for your journey to a smoke-free life.</p>
+        </div>
+
+        <div class="addiction-nav">
+            <a href="addiction-tobacco.html" class="addiction-tab active">🚬 Tobacco</a>
+            <a href="addiction-alcohol.html" class="addiction-tab">🍺 Alcohol</a>
+            <a href="addiction-drugs.html" class="addiction-tab">💊 Drugs</a>
+            <a href="addiction-behavioral.html" class="addiction-tab">🎮 Behavioral</a>
+        </div>
+
+        <div class="main-card">
+            <div class="assessment-section">
+                <h3>🚬 Tobacco & Smoking Assessment</h3>
+                <p>Answer these questions to understand your tobacco use patterns and get personalized guidance.</p>
+
+                <div class="question-group">
+                    <h4>What type of tobacco products do you use?</h4>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'cigarettes')" data-value="cigarettes">🚬 Cigarettes</div>
+                        <div class="option" onclick="selectOption(this, 'cigarettes')" data-value="vapes">💨 Vapes/E-cigarettes</div>
+                        <div class="option" onclick="selectOption(this, 'cigarettes')" data-value="cigars">🚬 Cigars</div>
+                        <div class="option" onclick="selectOption(this, 'cigarettes')" data-value="pipes">🚬 Pipes</div>
+                        <div class="option" onclick="selectOption(this, 'cigarettes')" data-value="chewing">🍃 Chewing Tobacco</div>
+                        <div class="option" onclick="selectOption(this, 'cigarettes')" data-value="multiple">Multiple Types</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <h4>How many cigarettes do you smoke per day?</h4>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'cigarettes_per_day')" data-value="0">0 (Non-smoker)</div>
+                        <div class="option" onclick="selectOption(this, 'cigarettes_per_day')" data-value="1_to_5">1-5 cigarettes</div>
+                        <div class="option" onclick="selectOption(this, 'cigarettes_per_day')" data-value="6_to_10">6-10 cigarettes</div>
+                        <div class="option" onclick="selectOption(this, 'cigarettes_per_day')" data-value="11_to_20">11-20 cigarettes</div>
+                        <div class="option" onclick="selectOption(this, 'cigarettes_per_day')" data-value="more_than_20">More than 20 cigarettes</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <h4>How long have you been smoking?</h4>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'smoking_duration')" data-value="less_than_1_year">Less than 1 year</div>
+                        <div class="option" onclick="selectOption(this, 'smoking_duration')" data-value="1_to_5_years">1-5 years</div>
+                        <div class="option" onclick="selectOption(this, 'smoking_duration')" data-value="6_to_10_years">6-10 years</div>
+                        <div class="option" onclick="selectOption(this, 'smoking_duration')" data-value="11_to_20_years">11-20 years</div>
+                        <div class="option" onclick="selectOption(this, 'smoking_duration')" data-value="more_than_20_years">More than 20 years</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <h4>Have you tried to quit smoking before?</h4>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'quit_attempts')" data-value="never_tried">Never tried</div>
+                        <div class="option" onclick="selectOption(this, 'quit_attempts')" data-value="tried_once">Tried once</div>
+                        <div class="option" onclick="selectOption(this, 'quit_attempts')" data-value="tried_multiple">Tried multiple times</div>
+                        <div class="option" onclick="selectOption(this, 'quit_attempts')" data-value="currently_trying">Currently trying</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <h4>How motivated are you to quit smoking?</h4>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'quit_desire')" data-value="not_motivated">Not motivated</div>
+                        <div class="option" onclick="selectOption(this, 'quit_desire')" data-value="somewhat_motivated">Somewhat motivated</div>
+                        <div class="option" onclick="selectOption(this, 'quit_desire')" data-value="motivated">Motivated</div>
+                        <div class="option" onclick="selectOption(this, 'quit_desire')" data-value="highly_motivated">Highly motivated</div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn" onclick="generateTobaccoGuidance()">Get My Personalized Guidance</button>
+                </div>
+            </div>
+
+            <div id="guidanceResults" style="display: none;">
+                <div class="guidance-section" id="guidanceContent">
+                    <!-- Dynamic content will be inserted here -->
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-secondary" onclick="resetAssessment()">Take Assessment Again</button>
+                    <button class="btn" onclick="saveToDashboard()">Save to Dashboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let assessmentData = {};
+
+        function selectOption(element, question) {
+            // Remove previous selection from this question group
+            const questionGroup = element.closest('.question-group');
+            questionGroup.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Select this option
+            element.classList.add('selected');
+            assessmentData[question] = element.getAttribute('data-value');
+        }
+
+        function generateTobaccoGuidance() {
+            // Check if all questions are answered
+            const requiredQuestions = ['cigarettes', 'cigarettes_per_day', 'smoking_duration', 'quit_attempts', 'quit_desire'];
+            const unanswered = requiredQuestions.filter(q => !assessmentData[q]);
+            
+            if (unanswered.length > 0) {
+                alert('Please answer all questions before generating guidance.');
+                return;
+            }
+
+            const riskLevel = determineRiskLevel();
+            const guidance = generateGuidanceContent(riskLevel);
+            
+            document.getElementById('guidanceContent').innerHTML = guidance;
+            document.getElementById('guidanceResults').style.display = 'block';
+            
+            // Scroll to results
+            document.getElementById('guidanceResults').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function determineRiskLevel() {
+            let score = 0;
+            
+            // Cigarettes per day scoring
+            if (assessmentData.cigarettes_per_day === 'more_than_20') score += 4;
+            else if (assessmentData.cigarettes_per_day === '11_to_20') score += 3;
+            else if (assessmentData.cigarettes_per_day === '6_to_10') score += 2;
+            else if (assessmentData.cigarettes_per_day === '1_to_5') score += 1;
+            else score += 0;
+            
+            // Duration scoring
+            if (assessmentData.smoking_duration === 'more_than_20_years') score += 4;
+            else if (assessmentData.smoking_duration === '11_to_20_years') score += 3;
+            else if (assessmentData.smoking_duration === '6_to_10_years') score += 2;
+            else if (assessmentData.smoking_duration === '1_to_5_years') score += 1;
+            else score += 0;
+            
+            // Quit attempts scoring
+            if (assessmentData.quit_attempts === 'never_tried') score += 1;
+            else if (assessmentData.quit_attempts === 'tried_once') score += 2;
+            else if (assessmentData.quit_attempts === 'tried_multiple') score += 3;
+            else score += 2;
+            
+            // Motivation scoring (inverse)
+            if (assessmentData.quit_desire === 'not_motivated') score += 4;
+            else if (assessmentData.quit_desire === 'somewhat_motivated') score += 3;
+            else if (assessmentData.quit_desire === 'motivated') score += 2;
+            else score += 1;
+
+            if (score >= 12) return 'high';
+            else if (score >= 6) return 'medium';
+            else return 'low';
+        }
+
+        function generateGuidanceContent(riskLevel) {
+            let content = '';
+            
+            if (riskLevel === 'high') {
+                content = `
+                    <div class="risk-high">
+                        <h3>🚨 High Risk - Immediate Action Required</h3>
+                        <p>Your smoking patterns indicate a high level of addiction that requires immediate intervention and professional support.</p>
+                        
+                        <h4>Immediate Steps:</h4>
+                        <ul>
+                            <li><strong>Medical Consultation:</strong> See a doctor for nicotine replacement therapy or prescription medications</li>
+                            <li><strong>Professional Counseling:</strong> Work with a smoking cessation specialist</li>
+                            <li><strong>Support Groups:</strong> Join quit smoking support groups or programs</li>
+                            <li><strong>Emergency Resources:</strong> Call 1-800-QUIT-NOW for immediate support</li>
+                        </ul>
+                        
+                        <h4>Professional Resources:</h4>
+                        <ul>
+                            <li>National Cancer Institute: 1-800-4-CANCER</li>
+                            <li>American Lung Association: 1-800-LUNGUSA</li>
+                            <li>Smokefree.gov: 1-800-QUIT-NOW</li>
+                            <li>Local smoking cessation programs</li>
+                        </ul>
+                        
+                        <h4>Emergency Support:</h4>
+                        <p>If you're experiencing severe withdrawal symptoms or health concerns, contact emergency services immediately.</p>
+                    </div>
+                `;
+            } else if (riskLevel === 'medium') {
+                content = `
+                    <div class="risk-medium">
+                        <h3>⚠️ Medium Risk - Structured Quit Plan Needed</h3>
+                        <p>Your smoking patterns show moderate addiction that can be managed with a structured quit plan and support.</p>
+                        
+                        <h4>Recommended Actions:</h4>
+                        <ul>
+                            <li><strong>Set a Quit Date:</strong> Choose a specific date within the next 2 weeks</li>
+                            <li><strong>Nicotine Replacement:</strong> Consider over-the-counter patches, gum, or lozenges</li>
+                            <li><strong>Behavioral Support:</strong> Use quit smoking apps and track your progress</li>
+                            <li><strong>Support Network:</strong> Tell friends and family about your quit plan</li>
+                        </ul>
+                        
+                        <h4>Self-Help Strategies:</h4>
+                        <ul>
+                            <li>Identify and avoid smoking triggers</li>
+                            <li>Practice stress management techniques</li>
+                            <li>Keep your hands busy with activities</li>
+                            <li>Reward yourself for smoke-free milestones</li>
+                        </ul>
+                        
+                        <h4>Resources:</h4>
+                        <ul>
+                            <li>Quit smoking apps (QuitNow, Smoke Free)</li>
+                            <li>Online quit smoking communities</li>
+                            <li>Self-help books on smoking cessation</li>
+                            <li>Local health department resources</li>
+                        </ul>
+                    </div>
+                `;
+            } else {
+                content = `
+                    <div class="risk-low">
+                        <h3>✅ Low Risk - Prevention and Early Intervention</h3>
+                        <p>Your smoking patterns show low risk, but it's important to take action now before addiction becomes stronger.</p>
+                        
+                        <h4>Preventive Actions:</h4>
+                        <ul>
+                            <li><strong>Quit Now:</strong> Take advantage of your low addiction level</li>
+                            <li><strong>Set Clear Goals:</strong> Define why you want to quit</li>
+                            <li><strong>Create a Plan:</strong> Develop a simple quit strategy</li>
+                            <li><strong>Build Support:</strong> Connect with others who have quit</li>
+                        </ul>
+                        
+                        <h4>Healthy Habits:</h4>
+                        <ul>
+                            <li>Exercise regularly to reduce cravings</li>
+                            <li>Practice deep breathing and relaxation</li>
+                            <li>Stay hydrated and eat healthy foods</li>
+                            <li>Get adequate sleep and manage stress</li>
+                        </ul>
+                        
+                        <h4>Warning Signs to Watch:</h4>
+                        <ul>
+                            <li>Increasing cigarette consumption</li>
+                            <li>Smoking in inappropriate situations</li>
+                            <li>Feeling irritable when unable to smoke</li>
+                            <li>Hiding smoking from others</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            return content;
+        }
+
+        function resetAssessment() {
+            assessmentData = {};
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            document.getElementById('guidanceResults').style.display = 'none';
+            document.getElementById('guidanceContent').innerHTML = '';
+        }
+
+        function saveToDashboard() {
+            const data = {
+                id: Date.now(), // Unique ID for the assessment
+                type: 'addiction',
+                summary: 'Tobacco Addiction Assessment',
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString(),
+                riskLevel: determineRiskLevel(),
+                assessmentData: assessmentData,
+                timestamp: new Date().toISOString(),
+                guidance: document.getElementById('guidanceContent').innerHTML
+            };
+            
+            // Get current user
+            const username = localStorage.getItem('heartwise_current_user');
+            if (!username) {
+                alert('Please log in first to save your assessment.');
+                return;
+            }
+            
+            // Get users data and add assessment to current user
+            let users = JSON.parse(localStorage.getItem('heartwise_users') || '{}');
+            if (!users[username]) {
+                users[username] = { assessments: [] };
+            }
+            if (!users[username].assessments) {
+                users[username].assessments = [];
+            }
+            
+            users[username].assessments.unshift(data); // Add to beginning of array
+            localStorage.setItem('heartwise_users', JSON.stringify(users));
+            
+            alert('Assessment results saved to dashboard! You can view them in your main dashboard.');
+        }
+
+        function callEmergency() {
+            if (confirm('Are you in immediate crisis? This will connect you to emergency services.')) {
+                window.location.href = 'tel:911';
+            }
+        }
+    </script>
+</body>
+</html>

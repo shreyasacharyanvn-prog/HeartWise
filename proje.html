@@ -1,0 +1,4243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeartWise - Your Relationship Guidance Companion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: #2d3748;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #fff, #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 500;
+        }
+
+        .nav-tab:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* Content Areas */
+        .content-area {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .content-area.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Enhanced option interactions */
+        .option, .multi-option, .mood-item, .scale-item {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option::before, .multi-option::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+        }
+        
+        .option:active::before, .multi-option:active::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        /* Focus styles for accessibility */
+        .option:focus, .multi-option:focus, .mood-item:focus, .scale-item:focus {
+            outline: 2px solid #667eea;
+            outline-offset: 2px;
+        }
+        
+        /* Saved Assessment Styles */
+        .saved-assessment-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .saved-assessment-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+        }
+        
+        .saved-assessment-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .assessment-icon {
+            font-size: 2rem;
+            min-width: 40px;
+        }
+        
+        .assessment-info {
+            flex: 1;
+        }
+        
+        .assessment-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+        
+        .assessment-date {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+        
+        .assessment-intensity {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .assessment-intensity.low {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+        }
+
+        .assessment-intensity.medium {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+        }
+
+        .assessment-intensity.high {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+        }
+
+        /* Addiction Assessment Styles */
+        .addiction-form {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .addiction-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .addiction-section h3 {
+            color: #4c51bf;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .question-group {
+            margin-bottom: 25px;
+        }
+
+        .question-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 1rem;
+        }
+
+        .question-group .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .question-group .option {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        .question-group .option:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+            transform: translateY(-2px);
+        }
+
+        .question-group .option.selected {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .action-buttons {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 15px;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #718096;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568;
+            transform: translateY(-2px);
+        }
+
+        .btn-guidance {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-guidance:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(72, 187, 120, 0.3);
+        }
+
+        /* Guidance Styles */
+        .guidance-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #48bb78;
+        }
+
+        .guidance-section.high-risk {
+            border-left-color: #f56565;
+        }
+
+        .guidance-section.medium-risk {
+            border-left-color: #ed8936;
+        }
+
+        .guidance-section.low-risk {
+            border-left-color: #48bb78;
+        }
+
+        .guidance-title {
+            color: #2d3748;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .guidance-content {
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .guidance-tips {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .guidance-tips h4 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .tip-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border-left: 3px solid #48bb78;
+        }
+
+        .tip-icon {
+            font-size: 1.2rem;
+            min-width: 20px;
+        }
+
+        .tip-text {
+            color: #4a5568;
+            line-height: 1.5;
+        }
+
+        .emergency-contact {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .emergency-contact h4 {
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .emergency-contact p {
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .emergency-button {
+            background: white;
+            color: #e53e3e;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .emergency-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+        }
+        
+        .assessment-preview {
+            font-size: 0.9rem;
+            color: #718096;
+            font-style: italic;
+        }
+        
+        /* Modal animations */
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        }
+
+        /* Quick Start Grid */
+        .quick-start-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .quick-start-card {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-start-card:hover {
+            border-color: #667eea;
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.15);
+        }
+
+        .quick-start-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .quick-start-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .quick-start-desc {
+            font-size: 1rem;
+            color: #718096;
+            line-height: 1.5;
+        }
+
+        /* Assessment Flow */
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideInDown {
+            from { opacity: 0; transform: translate(-50%, -20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        .step-header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .step-counter {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .step-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #4c51bf;
+            margin-bottom: 10px;
+        }
+
+        .step-subtitle {
+            font-size: 1.1rem;
+            color: #718096;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.8s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        /* Scale Selector */
+        .scale-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .scale-item {
+            width: 50px;
+            height: 50px;
+            border: 2px solid #e2e8f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            background: #f7fafc;
+        }
+
+        .scale-item:hover {
+            border-color: #667eea;
+            background: #ebf4ff;
+            transform: scale(1.1);
+        }
+
+        .scale-item.selected {
+            border-color: #4c51bf;
+            background: #667eea;
+            color: white;
+            transform: scale(1.15);
+        }
+
+        /* Mood Selector */
+        .mood-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+
+        .mood-item {
+            text-align: center;
+            padding: 20px 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f7fafc;
+        }
+
+        .mood-item:hover {
+            border-color: #667eea;
+            background: #ebf4ff;
+            transform: translateY(-2px);
+        }
+
+        .mood-item.selected {
+            border-color: #4c51bf;
+            background: #ebf4ff;
+            color: #4c51bf;
+            transform: scale(1.05);
+        }
+
+        .mood-emoji {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .mood-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Multi-select Options */
+        .multi-select {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .multi-option {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+        }
+
+        .multi-option:hover {
+            border-color: #667eea;
+            background: #ebf4ff;
+            transform: translateY(-2px);
+        }
+
+        .multi-option.selected {
+            border-color: #4c51bf;
+            background: linear-gradient(135deg, #ebf4ff 0%, #dbeafe 100%);
+            color: #4c51bf;
+        }
+
+        .multi-option.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            color: #4c51bf;
+            font-weight: bold;
+        }
+
+        /* Options */
+        .options {
+            display: grid;
+            gap: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .option {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #ebf4ff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .option.selected {
+            border-color: #4c51bf;
+            background: linear-gradient(135deg, #ebf4ff 0%, #dbeafe 100%);
+            color: #4c51bf;
+            transform: scale(1.02);
+        }
+
+        .option-icon {
+            font-size: 1.5rem;
+            min-width: 24px;
+        }
+
+        .option-content {
+            flex: 1;
+        }
+
+        .option-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .option-desc {
+            font-size: 0.95rem;
+            color: #718096;
+        }
+
+        /* Button Styles */
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin: 20px auto 0;
+            position: relative;
+            overflow: hidden;
+            display: block;
+            min-width: 150px;
+            user-select: none;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+            transition: all 0.1s;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            background: #cbd5e0;
+        }
+
+        .btn:disabled::before {
+            display: none;
+        }
+
+        .btn.loading {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        .btn.loading::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            margin: auto;
+            border: 2px solid transparent;
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        /* Input Field */
+        .input-field {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            background: #f7fafc;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            max-width: 600px;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .textarea-field {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Guidance Card */
+        .guidance-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .guidance-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .guidance-content {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .pathway {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .pathway-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .timeline-item {
+            border-left: 2px solid rgba(255, 255, 255, 0.3);
+            padding-left: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .dashboard-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #718096;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .dashboard-subtitle {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        /* Resources */
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .resource-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .resource-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .resource-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .resource-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .resource-desc {
+            color: #718096;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .main-card {
+                padding: 25px;
+                margin: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+
+            .quick-start-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                gap: 20px;
+            }
+
+            .nav-tabs {
+                gap: 10px;
+            }
+
+            .nav-tab {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+
+            .mood-selector {
+                grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+                gap: 10px;
+            }
+
+            .mood-item {
+                padding: 15px 8px;
+            }
+
+            .mood-emoji {
+                font-size: 2rem;
+            }
+
+            .btn-group {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .scale-selector {
+                gap: 5px;
+            }
+
+            .scale-item {
+                width: 40px;
+                height: 40px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .step-title {
+                font-size: 1.5rem;
+            }
+
+            .guidance-title {
+                font-size: 1.5rem;
+            }
+
+            .main-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button style="position:fixed;top:20px;right:20px;z-index:2000;background:linear-gradient(90deg,#f56565,#e53e3e);color:white;border:none;border-radius:8px;padding:10px 18px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(245,101,101,0.15);" onclick="logout()">Log Out</button>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>HeartWise</h1>
+            <p>Your safe space for relationship guidance and emotional support. Navigate love, friendships, and everything in between with confidence.</p>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="helped-count">2,847</span>
+                    <span class="stat-label">Teens Helped</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">95%</span>
+                    <span class="stat-label">Feel Better</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">24/7</span>
+                    <span class="stat-label">Support Available</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-tabs">
+                    <div class="nav-tab active" onclick="showContent('guidance', this)">🎯 Get Guidance</div>
+        <div class="nav-tab" onclick="showContent('addictions', this)">🚬 Addictions</div>
+        <div class="nav-tab" onclick="showContent('dashboard', this)">📊 My Journey</div>
+        <div class="nav-tab" onclick="showContent('resources', this)">📚 Resources</div>
+        <div class="nav-tab" onclick="showContent('community', this)">👥 Community</div>
+        </div>
+
+        <!-- Guidance Content Area -->
+        <div id="guidance" class="content-area active">
+            <div class="main-card">
+                <div id="main-content">
+                    <!-- Quick Start Options -->
+                    <div class="quick-start-grid">
+                        <div class="quick-start-card" onclick="startAssessment('crush')">
+                            <span class="quick-start-icon">💕</span>
+                            <h3 class="quick-start-title">I Like Someone</h3>
+                            <p class="quick-start-desc">Navigate your feelings and learn healthy ways to approach someone you're interested in.</p>
+                        </div>
+                        
+                        <div class="quick-start-card" onclick="startAssessment('relationship')">
+                            <span class="quick-start-icon">💑</span>
+                            <h3 class="quick-start-title">Relationship Help</h3>
+                            <p class="quick-start-desc">Work through challenges in your current relationship with practical guidance.</p>
+                        </div>
+                        
+                        <div class="quick-start-card" onclick="startAssessment('breakup')">
+                            <span class="quick-start-icon">💔</span>
+                            <h3 class="quick-start-title">Healing from Breakup</h3>
+                            <p class="quick-start-desc">Find support and healthy ways to process and move forward from a breakup.</p>
+                        </div>
+                        
+                        <div class="quick-start-card" onclick="startAssessment('confidence')">
+                            <span class="quick-start-icon">💪</span>
+                            <h3 class="quick-start-title">Build Confidence</h3>
+                            <p class="quick-start-desc">Develop self-confidence and learn to value yourself in relationships.</p>
+                        </div>
+                        
+                        <div class="quick-start-card" onclick="startAssessment('friendship')">
+                            <span class="quick-start-icon">🤝</span>
+                            <h3 class="quick-start-title">Friendship Issues</h3>
+                            <p class="quick-start-desc">Navigate complex friendship dynamics and romantic feelings within friendships.</p>
+                        </div>
+                        
+                        <div class="quick-start-card" onclick="startCustomAssessment()">
+                            <span class="quick-start-icon">🎭</span>
+                            <h3 class="quick-start-title">Something Else</h3>
+                            <p class="quick-start-desc">Share your unique situation and get personalized guidance tailored to you.</p>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 40px;">
+                        <p style="font-size: 1.1rem; color: #718096; margin-bottom: 20px;">
+                            Not sure where to start? Take our comprehensive assessment.
+                        </p>
+                        <button class="btn" onclick="startFullAssessment()">Start Full Assessment</button>
+                    </div>
+                </div>
+
+                <!-- Assessment Flow (Hidden initially) -->
+                <div id="assessment-flow" style="display: none;">
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">Question 1 of 8</div>
+                    </div>
+
+                    <!-- Step 1: Current Emotional State -->
+                    <div class="step active" id="step1">
+                        <div class="step-header">
+                            <div class="step-counter">Step 1</div>
+                            <h2 class="step-title">How Are You Feeling Right Now?</h2>
+                            <p class="step-subtitle">Your current emotional state helps us understand how to best support you today.</p>
+                        </div>
+                        
+                        <div class="mood-selector">
+                            <div class="mood-item" onclick="selectMood('excited', this)">
+                                <span class="mood-emoji">🤗</span>
+                                <span class="mood-label">Excited</span>
+                            </div>
+                            <div class="mood-item" onclick="selectMood('happy', this)">
+                                <span class="mood-emoji">😊</span>
+                                <span class="mood-label">Happy</span>
+                            </div>
+                            <div class="mood-item" onclick="selectMood('hopeful', this)">
+                                <span class="mood-emoji">🌟</span>
+                                <span class="mood-label">Hopeful</span>
+                            </div>
+                            <div class="mood-item" onclick="selectMood('confused', this)">
+                                <span class="mood-emoji">😕</span>
+                                <span class="mood-label">Confused</span>
+                            </div>
+                            <div class="mood-item" onclick="selectMood('anxious', this)">
+                                <span class="mood-emoji">😰</span>
+                                <span class="mood-label">Anxious</span>
+                            </div>
+                            <div class="mood-item" onclick="selectMood('sad', this)">
+                                <span class="mood-emoji">😢</span>
+                                <span class="mood-label">Sad</span>
+                            </div>
+                            <div class="mood-item" onclick="selectMood('overwhelmed', this)">
+                                <span class="mood-emoji">😵</span>
+                                <span class="mood-label">Overwhelmed</span>
+                            </div>
+                            <div class="mood-item" onclick="selectMood('angry', this)">
+                                <span class="mood-emoji">😤</span>
+                                <span class="mood-label">Frustrated</span>
+                            </div>
+                        </div>
+
+                        <button class="btn" id="nextBtn1" onclick="nextStep()" disabled>Continue</button>
+                    </div>
+
+                    <!-- Step 2: Situation Specifics -->
+                    <div class="step" id="step2">
+                        <div class="step-header">
+                            <div class="step-counter">Step 2</div>
+                            <h2 class="step-title">What's Your Current Situation?</h2>
+                            <p class="step-subtitle">Be as specific as possible - this helps us give you targeted advice.</p>
+                        </div>
+                        
+                        <div class="options" id="situationOptions">
+                            <!-- Dynamic options will be populated based on assessment type -->
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="previousStep()">Back</button>
+                            <button class="btn" id="nextBtn2" onclick="nextStep()" disabled>Continue</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Relationship Duration/Timeline -->
+                    <div class="step" id="step3">
+                        <div class="step-header">
+                            <div class="step-counter">Step 3</div>
+                            <h2 class="step-title" id="step3Title">How Long Has This Been Going On?</h2>
+                            <p class="step-subtitle" id="step3Subtitle">Timeline helps us understand the context and urgency.</p>
+                        </div>
+                        
+                        <div class="options" id="timelineOptions">
+                            <!-- Dynamic options will be populated -->
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="previousStep()">Back</button>
+                            <button class="btn" id="nextBtn3" onclick="nextStep()" disabled>Continue</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Intensity/Impact Scale -->
+                    <div class="step" id="step4">
+                        <div class="step-header">
+                            <div class="step-counter">Step 4</div>
+                            <h2 class="step-title" id="step4Title">How Much Is This Affecting You?</h2>
+                            <p class="step-subtitle">Rate how much this situation is impacting your daily life and wellbeing.</p>
+                        </div>
+                        
+                        <div style="text-align: center; margin: 30px 0;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; color: #718096;">
+                                <span>Not much</span>
+                                <span>Extremely</span>
+                            </div>
+                            <div class="scale-selector">
+                                <div class="scale-item" onclick="selectScale(1, this)">1</div>
+                                <div class="scale-item" onclick="selectScale(2, this)">2</div>
+                                <div class="scale-item" onclick="selectScale(3, this)">3</div>
+                                <div class="scale-item" onclick="selectScale(4, this)">4</div>
+                                <div class="scale-item" onclick="selectScale(5, this)">5</div>
+                                <div class="scale-item" onclick="selectScale(6, this)">6</div>
+                                <div class="scale-item" onclick="selectScale(7, this)">7</div>
+                                <div class="scale-item" onclick="selectScale(8, this)">8</div>
+                                <div class="scale-item" onclick="selectScale(9, this)">9</div>
+                                <div class="scale-item" onclick="selectScale(10, this)">10</div>
+                            </div>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="previousStep()">Back</button>
+                            <button class="btn" id="nextBtn4" onclick="nextStep()" disabled>Continue</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Support System -->
+                    <div class="step" id="step5">
+                        <div class="step-header">
+                            <div class="step-counter">Step 5</div>
+                            <h2 class="step-title">Who Can You Talk To?</h2>
+                            <p class="step-subtitle">Understanding your support system helps us recommend the best approach. Select all that apply.</p>
+                        </div>
+                        
+                        <div class="multi-select">
+                            <div class="multi-option" onclick="toggleMultiSelect('close-friends', this)">
+                                <div style="font-size: 1.5rem; margin-bottom: 8px;">👫</div>
+                                <div>Close Friends</div>
+                            </div>
+                            <div class="multi-option" onclick="toggleMultiSelect('family', this)">
+                                <div style="font-size: 1.5rem; margin-bottom: 8px;">👨‍👩‍👧‍👦</div>
+                                <div>Family Members</div>
+                            </div>
+                            <div class="multi-option" onclick="toggleMultiSelect('mentor', this)">
+                                <div style="font-size: 1.5rem; margin-bottom: 8px;">👨‍🏫</div>
+                                <div>Teacher/Mentor</div>
+                            </div>
+                            <div class="multi-option" onclick="toggleMultiSelect('counselor', this)">
+                                <div style="font-size: 1.5rem; margin-bottom: 8px;">👨‍⚕️</div>
+                                <div>School Counselor</div>
+                            </div>
+                            <div class="multi-option" onclick="toggleMultiSelect('online', this)">
+                                <div style="font-size: 1.5rem; margin-bottom: 8px;">💻</div>
+                                <div>Online Communities</div>
+                            </div>
+                            <div class="multi-option" onclick="toggleMultiSelect('none', this)">
+                                <div style="font-size: 1.5rem; margin-bottom: 8px;">😞</div>
+                                <div>No One Really</div>
+                            </div>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="previousStep()">Back</button>
+                            <button class="btn" id="nextBtn5" onclick="nextStep()">Continue</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 6: Previous Experience -->
+                    <div class="step" id="step6">
+                        <div class="step-header">
+                            <div class="step-counter">Step 6</div>
+                            <h2 class="step-title">What's Your Experience Level?</h2>
+                            <p class="step-subtitle">This helps us tailor our advice to your comfort level and understanding.</p>
+                        </div>
+                        
+                        <div class="options">
+                            <div class="option" onclick="selectOption('first-time', this)">
+                                <span class="option-icon">🌱</span>
+                                <div class="option-content">
+                                    <div class="option-title">This is all new to me</div>
+                                    <div class="option-desc">First time dealing with this kind of situation</div>
+                                </div>
+                            </div>
+                            <div class="option" onclick="selectOption('some-experience', this)">
+                                <span class="option-icon">🌿</span>
+                                <div class="option-content">
+                                    <div class="option-title">I have some experience</div>
+                                    <div class="option-desc">I've been through similar situations before</div>
+                                </div>
+                            </div>
+                            <div class="option" onclick="selectOption('experienced', this)">
+                                <span class="option-icon">🌳</span>
+                                <div class="option-content">
+                                    <div class="option-title">I'm pretty experienced</div>
+                                    <div class="option-desc">I've navigated relationships and know what I usually like</div>
+                                </div>
+                            </div>
+                            <div class="option" onclick="selectOption('complicated', this)">
+                                <span class="option-icon">🌪️</span>
+                                <div class="option-content">
+                                    <div class="option-title">It's complicated</div>
+                                    <div class="option-desc">Past experiences weren't great, or I'm unsure about my patterns</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="previousStep()">Back</button>
+                            <button class="btn" id="nextBtn6" onclick="nextStep()" disabled>Continue</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 7: Goals/Desired Outcome -->
+                    <div class="step" id="step7">
+                        <div class="step-header">
+                            <div class="step-counter">Step 7</div>
+                            <h2 class="step-title">What Do You Hope to Achieve?</h2>
+                            <p class="step-subtitle">Select your main goals so we can create a focused action plan. Choose up to 3.</p>
+                        </div>
+                        
+                        <div class="multi-select" id="goalsOptions">
+                            <!-- Dynamic goals will be populated based on situation -->
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="previousStep()">Back</button>
+                            <button class="btn" id="nextBtn7" onclick="nextStep()" disabled>Continue</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 8: Personal Details -->
+                    <div class="step" id="step8">
+                        <div class="step-header">
+                            <div class="step-counter">Step 8</div>
+                            <h2 class="step-title">Share Your Story</h2>
+                            <p class="step-subtitle">Tell us more details about your situation. The more specific you are, the better we can help.</p>
+                        </div>
+                        
+                        <textarea class="input-field textarea-field" placeholder="Describe your situation in detail. What exactly is happening? How do you feel about it? What specific challenges are you facing? What have you tried so far?" id="personalMessage" style="min-height: 150px;"></textarea>
+
+                        <div style="margin: 20px 0; text-align: center;">
+                            <label style="font-size: 0.9rem; color: #718096;">
+                                <input type="checkbox" id="urgentHelp" style="margin-right: 8px;">
+                                I need help urgently (this will prioritize immediate coping strategies)
+                            </label>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="previousStep()">Back</button>
+                            <button class="btn" onclick="generateGuidance()">Get My Personalized Guidance</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results -->
+                <div id="results" style="display: none;">
+                    <div class="guidance-card">
+                        <h2 class="guidance-title">Your Personalized Action Plan</h2>
+                        <div id="guidance-content"></div>
+                        
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="startOver()">Start Over</button>
+                            <button class="btn" onclick="saveAndContinue()">Save My Plan</button>
+                            <button class="btn" onclick="showContent('resources', null)">More Resources</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Addictions Content Area -->
+        <div id="addictions" class="content-area">
+            <div class="main-card">
+                <h2 style="text-align: center; margin-bottom: 30px; color: #4c51bf;">🚬 Addiction Support & Assessment</h2>
+                <p style="text-align: center; margin-bottom: 40px; color: #718096; font-size: 1.1rem;">
+                    Get personalized support and guidance for different types of addictions. Each page offers comprehensive assessment and tailored advice.
+                </p>
+                
+                <!-- Addiction Navigation Cards -->
+                <div class="quick-start-grid" style="margin-bottom: 40px;">
+                    <div class="quick-start-card" onclick="window.location.href='addiction-tobacco.html'">
+                        <span class="quick-start-icon">🚬</span>
+                        <h3 class="quick-start-title">Tobacco & Smoking</h3>
+                        <p class="quick-start-desc">Comprehensive assessment for smoking habits, vaping, and tobacco use with personalized quit guidance.</p>
+                    </div>
+                    
+                    <div class="quick-start-card" onclick="window.location.href='addiction-alcohol.html'">
+                        <span class="quick-start-icon">🍺</span>
+                        <h3 class="quick-start-title">Alcohol Consumption</h3>
+                        <p class="quick-start-desc">CAGE-based assessment for alcohol use patterns and relationship with drinking habits.</p>
+                    </div>
+                    
+                    <div class="quick-start-card" onclick="window.location.href='addiction-drugs.html'">
+                        <span class="quick-start-icon">💊</span>
+                        <h3 class="quick-start-title">Drug Addiction</h3>
+                        <p class="quick-start-desc">Assessment for prescription and recreational drug use with harm reduction strategies.</p>
+                    </div>
+                    
+                    <div class="quick-start-card" onclick="window.location.href='addiction-behavioral.html'">
+                        <span class="quick-start-icon">🎮</span>
+                        <h3 class="quick-start-title">Behavioral Addictions</h3>
+                        <p class="quick-start-desc">Support for gaming, social media, shopping, and other behavioral patterns.</p>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px; padding: 20px; background: rgba(76, 81, 191, 0.1); border-radius: 15px;">
+                    <h3 style="color: #4c51bf; margin-bottom: 15px;">🎯 What You'll Get</h3>
+                    <ul style="text-align: left; display: inline-block; color: #718096;">
+                        <li>✅ Personalized risk assessment for each addiction type</li>
+                        <li>✅ Tailored guidance based on your specific situation</li>
+                        <li>✅ Professional resources and support options</li>
+                        <li>✅ Progress tracking and dashboard integration</li>
+                        <li>✅ Emergency contact information when needed</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Content Area -->
+        <div id="dashboard" class="content-area">
+            <div class="main-card">
+                <h2 style="text-align: center; margin-bottom: 30px; color: #4c51bf;">Your Journey Dashboard</h2>
+                
+                <div class="dashboard-grid" id="dashboardStats">
+                    <div class="dashboard-card">
+                        <div class="dashboard-title">Total Assessments</div>
+                        <span class="dashboard-value" id="sessionsCount">0</span>
+                        <div class="dashboard-subtitle">Getting started</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="dashboard-title">Relationship Assessments</div>
+                        <span class="dashboard-value" id="relationshipCount">0</span>
+                        <div class="dashboard-subtitle">Heart health focus</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="dashboard-title">Addiction Assessments</div>
+                        <span class="dashboard-value" id="addictionCount">0</span>
+                        <div class="dashboard-subtitle">Substance & behavior</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="dashboard-title">Most Recent Mood</div>
+                        <span class="dashboard-value" id="recentMood">😊</span>
+                        <div class="dashboard-subtitle" id="moodSubtitle">Ready to begin</div>
+                    </div>
+                </div>
+                
+                <!-- Saved Assessments Section -->
+                <div id="savedAssessmentsSection" style="margin-top: 40px;">
+                    <h3 style="color: #4c51bf; margin-bottom: 20px; text-align: center;">Your Saved Assessments</h3>
+                    <div id="savedAssessmentsList"></div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;" id="dashboardActions">
+                    <p style="color: #718096; margin-bottom: 20px;" id="dashboardMessage">Complete an assessment to start tracking your progress!</p>
+                    <button class="btn" onclick="showContent('guidance', null)">Take Assessment</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resources Content Area -->
+        <div id="resources" class="content-area">
+            <div class="main-card">
+                <h2 style="text-align: center; margin-bottom: 30px; color: #4c51bf;">Helpful Resources</h2>
+                
+                <div class="resource-grid">
+                    <div class="resource-card">
+                        <span class="resource-icon">📖</span>
+                        <h3 class="resource-title">Healthy Relationships Guide</h3>
+                        <p class="resource-desc">Learn the foundations of healthy, respectful relationships and what to look for in a partner.</p>
+                        <button class="btn">Read More</button>
+                    </div>
+                    
+                    <div class="resource-card">
+                        <span class="resource-icon">💬</span>
+                        <h3 class="resource-title">Communication Skills</h3>
+                        <p class="resource-desc">Master the art of expressing yourself clearly and listening effectively in relationships.</p>
+                        <button class="btn">Learn Skills</button>
+                    </div>
+                    
+                    <div class="resource-card">
+                        <span class="resource-icon">🧘</span>
+                        <h3 class="resource-title">Self-Care & Confidence</h3>
+                        <p class="resource-desc">Build your self-esteem and learn to prioritize your mental health and wellbeing.</p>
+                        <button class="btn">Start Practice</button>
+                    </div>
+                    
+                    <div class="resource-card">
+                        <span class="resource-icon">🆘</span>
+                        <h3 class="resource-title">Crisis Support</h3>
+                        <p class="resource-desc">Access immediate help and support resources for urgent situations or mental health crises.</p>
+                        <button class="btn">Get Help Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Community Content Area -->
+        <div id="community" class="content-area">
+            <div class="main-card">
+                <h2 style="text-align: center; margin-bottom: 30px; color: #4c51bf;">Community Support</h2>
+                
+                <div style="text-align: center; margin-bottom: 40px;">
+                    <div style="font-size: 4rem; margin-bottom: 20px;">🚧</div>
+                    <h3 style="color: #4c51bf; margin-bottom: 15px;">Coming Soon!</h3>
+                    <p style="color: #718096; font-size: 1.1rem; max-width: 600px; margin: 0 auto;">
+                        We're building a safe, moderated community space where teens can support each other, share experiences, and learn together. Stay tuned!
+                    </p>
+                </div>
+
+                <div style="text-align: center;">
+                    <button class="btn" onclick="showContent('guidance', null)">Get Personal Guidance</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced global variables to store detailed assessment data
+        let assessmentData = {
+            mood: '',
+            situation: '',
+            timeline: '',
+            intensity: 0,
+            support: [],
+            experience: '',
+            goals: [],
+            message: '',
+            urgent: false,
+            type: 'full'
+        };
+        let currentStep = 1;
+        let totalSteps = 8;
+
+        // Dynamic question configurations
+        const questionConfigs = {
+            crush: {
+                situations: [
+                    { id: 'new-crush', icon: '😍', title: 'Just started liking them', desc: 'Recently developed feelings for someone' },
+                    { id: 'long-crush', icon: '💭', title: 'Been crushing for a while', desc: 'Had feelings for them for months/years' },
+                    { id: 'friend-crush', icon: '🤝', title: 'They\'re my friend', desc: 'Romantic feelings for an existing friend' },
+                    { id: 'distant-crush', icon: '👀', title: 'Don\'t know them well', desc: 'Like someone from afar or barely know them' },
+                    { id: 'mutual-signs', icon: '😊', title: 'Think they might like me too', desc: 'Getting signals they might be interested' }
+                ],
+                goals: [
+                    { id: 'build-confidence', title: 'Build confidence to approach them' },
+                    { id: 'know-better', title: 'Get to know them as a person' },
+                    { id: 'express-feelings', title: 'Tell them how I feel' },
+                    { id: 'stay-friends', title: 'Maintain friendship if they don\'t feel the same' },
+                    { id: 'move-on', title: 'Move on if it\'s not mutual' },
+                    { id: 'read-signs', title: 'Better understand if they\'re interested' }
+                ]
+            },
+            relationship: {
+                situations: [
+                    { id: 'communication-issues', icon: '💬', title: 'Communication problems', desc: 'We struggle to talk about important things' },
+                    { id: 'trust-issues', icon: '🔒', title: 'Trust concerns', desc: 'Having trouble trusting or being trusted' },
+                    { id: 'different-pace', icon: '⏰', title: 'Different relationship pace', desc: 'We want different things or are moving at different speeds' },
+                    { id: 'family-friends', icon: '👥', title: 'Family/friend approval', desc: 'Others don\'t approve of our relationship' },
+                    { id: 'long-distance', icon: '🌍', title: 'Long distance challenges', desc: 'Dealing with physical distance' },
+                    { id: 'future-concerns', icon: '🔮', title: 'Uncertain about the future', desc: 'Worried about where this is heading' }
+                ],
+                goals: [
+                    { id: 'better-communication', title: 'Communicate more effectively' },
+                    { id: 'rebuild-trust', title: 'Build or rebuild trust' },
+                    { id: 'resolve-conflicts', title: 'Handle disagreements better' },
+                    { id: 'strengthen-bond', title: 'Strengthen our connection' },
+                    { id: 'set-boundaries', title: 'Establish healthy boundaries' },
+                    { id: 'plan-future', title: 'Discuss our future together' }
+                ]
+            },
+            breakup: {
+                situations: [
+                    { id: 'fresh-breakup', icon: '💔', title: 'Just happened', desc: 'We broke up very recently (within days)' },
+                    { id: 'mutual-breakup', icon: '🤝', title: 'It was mutual', desc: 'We both agreed to end it' },
+                    { id: 'they-ended', icon: '😢', title: 'They broke up with me', desc: 'They initiated the breakup' },
+                    { id: 'i-ended', icon: '😔', title: 'I ended it', desc: 'I made the decision to break up' },
+                    { id: 'on-off', icon: '🔄', title: 'On and off relationship', desc: 'We\'ve broken up and gotten back together before' },
+                    { id: 'still-contact', icon: '📱', title: 'Still in contact', desc: 'We still talk or see each other' }
+                ],
+                goals: [
+                    { id: 'process-emotions', title: 'Process my emotions healthily' },
+                    { id: 'stop-contact', title: 'Create healthy distance' },
+                    { id: 'rebuild-confidence', title: 'Rebuild my self-confidence' },
+                    { id: 'learn-lessons', title: 'Learn from this relationship' },
+                    { id: 'move-forward', title: 'Feel ready to move forward' },
+                    { id: 'stay-friends', title: 'Potentially stay friends in the future' }
+                ]
+            }
+        };
+
+        // Navigation functions
+        function showContent(contentId, clickedElement = null) {
+            // Add smooth transition effect
+            const contentAreas = document.querySelectorAll('.content-area');
+            
+            // Fade out current content
+            contentAreas.forEach(area => {
+                if (area.classList.contains('active')) {
+                    area.style.opacity = '0';
+                    area.style.transform = 'translateY(10px)';
+                }
+            });
+            
+            setTimeout(() => {
+                contentAreas.forEach(area => area.classList.remove('active'));
+                
+                const targetContent = document.getElementById(contentId);
+                if (targetContent) {
+                    targetContent.classList.add('active');
+                    // Fade in new content
+                    setTimeout(() => {
+                        targetContent.style.opacity = '1';
+                        targetContent.style.transform = 'translateY(0)';
+                    }, 50);
+                }
+                
+                // Update nav tabs
+                const navTabs = document.querySelectorAll('.nav-tab');
+                navTabs.forEach(tab => tab.classList.remove('active'));
+                
+                // Find the correct nav tab to activate
+                if (clickedElement) {
+                    clickedElement.classList.add('active');
+                } else {
+                    // Fallback: find nav tab by content
+                    const targetTab = Array.from(navTabs).find(tab => 
+                        tab.getAttribute('onclick')?.includes(contentId)
+                    );
+                    if (targetTab) {
+                        targetTab.classList.add('active');
+                    }
+                }
+            }, 200);
+        }
+
+        // Enhanced assessment functions
+        function startAssessment(type) {
+            // Add loading feedback
+            const clickedCard = event.target.closest('.quick-start-card');
+            if (clickedCard) {
+                clickedCard.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    clickedCard.style.transform = 'scale(1)';
+                }, 150);
+            }
+            
+            try {
+                // Reset before starting new assessment
+                resetAssessmentCompletely();
+                
+                // Set new assessment type
+                assessmentData.type = type;
+                
+                // Setup questions for this type
+                setupDynamicQuestions(type);
+                
+                // Show assessment flow
+                showAssessment();
+                
+                console.log(`Started ${type} assessment`);
+                
+            } catch (error) {
+                console.error('Error starting assessment:', error);
+                handleError(error, 'starting assessment');
+            }
+        }
+
+        function startCustomAssessment() {
+            const clickedCard = event.target.closest('.quick-start-card');
+            if (clickedCard) {
+                clickedCard.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    clickedCard.style.transform = 'scale(1)';
+                }, 150);
+            }
+            
+            try {
+                // Reset before starting new assessment
+                resetAssessmentCompletely();
+                
+                // Set new assessment type
+                assessmentData.type = 'custom';
+                
+                // Setup questions for custom type
+                setupDynamicQuestions('custom');
+                
+                // Show assessment flow
+                showAssessment();
+                
+                console.log('Started custom assessment');
+                
+            } catch (error) {
+                console.error('Error starting custom assessment:', error);
+                handleError(error, 'starting custom assessment');
+            }
+        }
+
+        function startFullAssessment() {
+            const button = event.target;
+            button.classList.add('loading');
+            button.textContent = 'Preparing Assessment...';
+            
+            setTimeout(() => {
+                try {
+                    // Reset before starting new assessment
+                    resetAssessmentCompletely();
+                    
+                    // Set new assessment type
+                    assessmentData.type = 'full';
+                    
+                    // Setup questions for full assessment
+                    setupDynamicQuestions('full');
+                    
+                    // Show assessment flow
+                    showAssessment();
+                    
+                    console.log('Started full assessment');
+                    
+                    button.classList.remove('loading');
+                    button.textContent = 'Start Full Assessment';
+                } catch (error) {
+                    console.error('Error starting full assessment:', error);
+                    handleError(error, 'starting full assessment');
+                    
+                    button.classList.remove('loading');
+                    button.textContent = 'Start Full Assessment';
+                }
+            }, 800);
+        }
+
+        function setupDynamicQuestions(type) {
+            try {
+                // Setup situation-specific questions
+                const situationOptions = document.getElementById('situationOptions');
+                const goalsOptions = document.getElementById('goalsOptions');
+                
+                if (!situationOptions) {
+                    console.error('situationOptions element not found');
+                    return;
+                }
+                
+                if (type === 'custom' || type === 'full') {
+                    // Generic situations for custom/full assessment
+                    situationOptions.innerHTML = `
+                        <div class="option" onclick="selectOption('crush-situation', this)" role="button" tabindex="0">
+                            <span class="option-icon">💕</span>
+                            <div class="option-content">
+                                <div class="option-title">I have a crush on someone</div>
+                                <div class="option-desc">Dealing with romantic feelings for someone</div>
+                            </div>
+                        </div>
+                        <div class="option" onclick="selectOption('relationship-situation', this)" role="button" tabindex="0">
+                            <span class="option-icon">💑</span>
+                            <div class="option-content">
+                                <div class="option-title">I'm in a relationship</div>
+                                <div class="option-desc">Working through relationship challenges</div>
+                            </div>
+                        </div>
+                        <div class="option" onclick="selectOption('breakup-situation', this)" role="button" tabindex="0">
+                            <span class="option-icon">💔</span>
+                            <div class="option-content">
+                                <div class="option-title">I went through a breakup</div>
+                                <div class="option-desc">Processing the end of a relationship</div>
+                            </div>
+                        </div>
+                        <div class="option" onclick="selectOption('friendship-situation', this)" role="button" tabindex="0">
+                            <span class="option-icon">🤝</span>
+                            <div class="option-content">
+                                <div class="option-title">Friendship complications</div>
+                                <div class="option-desc">Complex dynamics with friends</div>
+                            </div>
+                        </div>
+                    `;
+                } else if (questionConfigs[type] && questionConfigs[type].situations) {
+                    // Specific situations based on assessment type
+                    const config = questionConfigs[type];
+                    let optionsHTML = '';
+                    config.situations.forEach(situation => {
+                        optionsHTML += `
+                            <div class="option" onclick="selectOption('${situation.id}', this)" role="button" tabindex="0">
+                                <span class="option-icon">${situation.icon}</span>
+                                <div class="option-content">
+                                    <div class="option-title">${situation.title}</div>
+                                    <div class="option-desc">${situation.desc}</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    situationOptions.innerHTML = optionsHTML;
+                } else {
+                    console.warn(`No question configuration found for type: ${type}`);
+                    // Fallback to generic options
+                    setupDynamicQuestions('full');
+                    return;
+                }
+
+                // Update step 3 title based on type
+                updateStep3Title(type);
+                
+                // Add keyboard navigation
+                addKeyboardNavigation();
+                
+            } catch (error) {
+                console.error('Error setting up dynamic questions:', error);
+                alert('There was an error setting up the assessment. Please refresh and try again.');
+            }
+        }
+        
+        function addKeyboardNavigation() {
+            // Add keyboard support for better accessibility
+            const options = document.querySelectorAll('.option[role="button"]');
+            options.forEach(option => {
+                option.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        option.click();
+                    }
+                });
+            });
+        }
+
+        function updateStep3Title(type) {
+            try {
+                const title = document.getElementById('step3Title');
+                const subtitle = document.getElementById('step3Subtitle');
+                const timelineOptions = document.getElementById('timelineOptions');
+                
+                if (!title || !subtitle || !timelineOptions) {
+                    console.error('Step 3 elements not found');
+                    return;
+                }
+                
+                let titleText, subtitleText, optionsHTML;
+                
+                if (type === 'crush') {
+                    titleText = 'How long have you liked them?';
+                    subtitleText = 'Timeline helps us understand the intensity and what approach might work best.';
+                    optionsHTML = `
+                        <div class="option" onclick="selectOption('few-days', this)" role="button" tabindex="0">
+                            <span class="option-icon">🆕</span>
+                            <div class="option-content">
+                                <div class="option-title">Just a few days</div>
+                                <div class="option-desc">Very new feelings</div>
+                            </div>
+                        </div>
+                        <div class="option" onclick="selectOption('few-weeks', this)" role="button" tabindex="0">
+                            <span class="option-icon">📅</span>
+                            <div class="option-content">
+                                <div class="option-title">A few weeks</div>
+                                <div class="option-desc">Still developing feelings</div>
+                            </div>
+                        </div>
+                        <div class="option" onclick="selectOption('few-months', this)" role="button" tabindex="0">
+                            <span class="option-icon">📆</span>
+                            <div class="option-content">
+                                <div class="option-title">A few months</div>
+                                <div class="option-desc">Well-established feelings</div>
+                            </div>
+                        </div>
+                        <div class="option" onclick="selectOption('over-year', this)" role="button" tabindex="0">
+                            <span class="option-icon">⏳</span>
+                            <div class="option-content">
+                                <div class="option-title">Over a year</div>
+                                <div class="option-desc">Long-term crush</div>
+                            </div>
+                        </div>
+                    `;
+                } else if (type === 'relationship') {
+                    titleText = 'How long have you been together?';
+                    subtitleText = 'Relationship length helps us understand your dynamic and what advice fits best.';
+                    optionsHTML = `
+                        <div class="option" onclick="selectOption('brand-new', this)" role="button" tabindex="0">
+                            <span class="option-icon">🆕</span>
+                            <div class="option-content">
+                                <div class="option-title">Less than a month</div>
+                                <div class="option-desc">Very new relationship</div>
+                            </div>
+                        </div>
+                        <div class="option" onclick="selectOption('few-months', this)" role="button" tabindex="0">
+                            <span class="option-icon">📅</span>
+                            <div class="option-content">
+                                <div class="option-title">1-6 months</div>
+                                <div class="option-desc">Still getting to know each other</div>
+                            </div>
+                        </div>
+                        <div class="option" onclick="selectOption('established', this)" role="button" tabindex="0">
+                            <span class="option-icon">📆</span>
+                            <div class="option-content">
+                                <div class="option-title">6 months - 2 years</div>
+                                <div class="option-desc">Established relationship</div>
+                            </div>
+                        </div>
+                        <div class="option" onclick="selectOption('long-term', this)" role="button" tabindex="0">
+                            <span class="option-icon">⏳</span>
+                            <div class="option-content">
+                                <div class="option-title">Over 2 years</div>
+                                <div class="option-desc">Long-term relationship</div>
+                            </div>
+                        </div>
+                    `;
+                } else if (type === 'breakup') {
+                    titleText = 'When did this happen?';
+                    subtitleText = 'Recent breakups need different support than ones you\'ve had time to process.';
+                    optionsHTML = `
+                        <div class="option" onclick="selectOption('today-yesterday', this)" role="button" tabindex="0">
+                            <span class="option-icon">💔</span>
+                            <div class="option-content">
+                                <div class="option-title">Today or yesterday</div>
+                                <div class="option-desc">Very fresh breakup</div>
+                            </div>
+                        </div>
+                        <div class="option" onclick="selectOption('this-week', this)" role="button" tabindex="0">
+                            <span class="option-icon">📅</span>
+                            <div class="option-content">
+                                <div class="option-title">This week</div>
+                                <div class="option-desc">Recent breakup</div>
+                            </div>
+                        </div>
+                        <div class="option" onclick="selectOption('few-weeks', this)" role="button" tabindex="0">
+                            <span class="option-icon">📆</span>
+                            <div class="option-content">
+                                <div class="option-title">A few weeks ago</div>
+                                <div class="option-desc">Starting to process</div>
+                            </div>
+                        </div>
+                        <div class="option" onclick="selectOption('months-ago', this)" role="button" tabindex="0">
+                            <span class="option-icon">⏳</span>
+                            <div class="option-content">
+                                <div class="option-title">Months ago</div>
+                                <div class="option-desc">Had some time to heal</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    titleText = 'How long has this been going on?';
+                    subtitleText = 'Timeline helps us understand the context and urgency.';
+                    optionsHTML = `
+                        <div class="option" onclick="selectOption('recent', this)" role="button" tabindex="0">
+                            <span class="option-icon">🆕</span>
+                            <div class="option-content">
+                                <div class="option-title">Very recent</div>
+                                <div class="option-desc">Just started or happened</div>
+                            </div>
+                        </div>
+                        <div class="option" onclick="selectOption('ongoing', this)" role="button" tabindex="0">
+                            <span class="option-icon">📅</span>
+                            <div class="option-content">
+                                <div class="option-title">Ongoing for weeks</div>
+                                <div class="option-desc">Been dealing with this for a while</div>
+                            </div>
+                        </div>
+                        <div class="option" onclick="selectOption('long-term', this)" role="button" tabindex="0">
+                            <span class="option-icon">⏳</span>
+                            <div class="option-content">
+                                <div class="option-title">Long-term issue</div>
+                                <div class="option-desc">Months or years of this pattern</div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                title.textContent = titleText;
+                subtitle.textContent = subtitleText;
+                timelineOptions.innerHTML = optionsHTML;
+                
+                // Re-add keyboard navigation for new elements
+                setTimeout(() => addKeyboardNavigation(), 100);
+                
+            } catch (error) {
+                console.error('Error updating step 3 title:', error);
+            }
+        }
+
+        function showAssessment() {
+            const mainContent = document.getElementById('main-content');
+            const assessmentFlow = document.getElementById('assessment-flow');
+            
+            // Smooth transition to assessment
+            mainContent.style.opacity = '0';
+            mainContent.style.transform = 'translateY(-20px)';
+            
+            setTimeout(() => {
+                mainContent.style.display = 'none';
+                assessmentFlow.style.display = 'block';
+                assessmentFlow.style.opacity = '0';
+                assessmentFlow.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    assessmentFlow.style.opacity = '1';
+                    assessmentFlow.style.transform = 'translateY(0)';
+                }, 100);
+                
+                updateProgress();
+                validateCurrentStep();
+            }, 300);
+        }
+
+        function showMainContent() {
+            const mainContent = document.getElementById('main-content');
+            const assessmentFlow = document.getElementById('assessment-flow');
+            const results = document.getElementById('results');
+            
+            // Smooth transition with proper reset
+            if (assessmentFlow.style.display !== 'none') {
+                assessmentFlow.style.opacity = '0';
+                assessmentFlow.style.transform = 'translateY(-20px)';
+            }
+            
+            if (results.style.display !== 'none') {
+                results.style.opacity = '0';
+                results.style.transform = 'translateY(-20px)';
+            }
+            
+            setTimeout(() => {
+                // Hide other sections
+                assessmentFlow.style.display = 'none';
+                results.style.display = 'none';
+                
+                // Show main content with animation
+                mainContent.style.display = 'block';
+                mainContent.style.opacity = '0';
+                mainContent.style.transform = 'translateY(20px)';
+                
+                // Complete reset of assessment state
+                resetAssessmentCompletely();
+                
+                setTimeout(() => {
+                    mainContent.style.opacity = '1';
+                    mainContent.style.transform = 'translateY(0)';
+                }, 100);
+                
+            }, 300);
+        }
+        
+        function resetAssessmentCompletely() {
+            try {
+                console.log('Starting complete assessment reset...');
+                
+                // Reset assessment data
+                currentStep = 1;
+                assessmentData = {
+                    mood: '',
+                    situation: '',
+                    timeline: '',
+                    intensity: 0,
+                    support: [],
+                    experience: '',
+                    goals: [],
+                    message: '',
+                    urgent: false,
+                    type: 'full'
+                };
+                
+                // Reset all steps
+                const steps = document.querySelectorAll('.step');
+                steps.forEach((step, index) => {
+                    step.classList.remove('active');
+                    step.style.opacity = '';
+                    step.style.transform = '';
+                    if (index === 0) step.classList.add('active');
+                });
+                
+                // Reset all selections
+                const selections = document.querySelectorAll('.selected');
+                selections.forEach(item => item.classList.remove('selected'));
+                
+                // Reset all buttons to disabled state (except step 5 which is optional)
+                for (let i = 1; i <= totalSteps; i++) {
+                    const btn = document.getElementById(`nextBtn${i}`);
+                    if (btn) {
+                        btn.disabled = (i !== 5); // Step 5 (support) is optional
+                        btn.classList.remove('loading');
+                        if (btn.textContent.includes('Creating') || btn.textContent.includes('Saving')) {
+                            btn.textContent = btn.textContent.includes('Creating') ? 'Get My Personalized Guidance' : 'Save My Plan';
+                        }
+                    }
+                }
+                
+                // Clear form inputs
+                const personalMessage = document.getElementById('personalMessage');
+                if (personalMessage) personalMessage.value = '';
+                
+                const urgentHelp = document.getElementById('urgentHelp');
+                if (urgentHelp) urgentHelp.checked = false;
+                
+                // Remove any feedback elements
+                const feedbackElements = document.querySelectorAll('.intensity-feedback, #goalCounter');
+                feedbackElements.forEach(el => el.remove());
+                
+                // Reset dynamic content containers
+                const situationOptions = document.getElementById('situationOptions');
+                const goalsOptions = document.getElementById('goalsOptions');
+                const timelineOptions = document.getElementById('timelineOptions');
+                
+                if (situationOptions) situationOptions.innerHTML = '';
+                if (goalsOptions) goalsOptions.innerHTML = '';
+                if (timelineOptions) timelineOptions.innerHTML = '';
+                
+                // Reset button states on main page
+                const mainButtons = document.querySelectorAll('.btn');
+                mainButtons.forEach(btn => {
+                    btn.classList.remove('loading');
+                    btn.disabled = false;
+                    btn.style.background = '';
+                    btn.style.transform = '';
+                });
+                
+                // Update progress bar
+                updateProgress();
+                
+                // Re-setup dynamic questions after a short delay
+                setTimeout(() => {
+                    setupDynamicQuestions('full');
+                }, 200);
+                
+                console.log('Assessment reset complete!');
+                
+            } catch (error) {
+                console.error('Error during assessment reset:', error);
+                handleError(error, 'assessment reset');
+            }
+        }
+
+        function selectMood(mood, element) {
+            try {
+                               const moodItems = document.querySelectorAll('.mood-item');
+                moodItems.forEach(item => item.classList.remove('selected'));
+                
+                element.classList.add('selected');
+                assessmentData.mood = mood;
+                
+                const nextBtn = document.getElementById('nextBtn1');
+                if (nextBtn) {
+                    nextBtn.disabled = false;
+                    // Add subtle animation to show button is now enabled
+                    nextBtn.style.transform = 'scale(1.05)';
+                    setTimeout(() => {
+                        nextBtn.style.transform = 'scale(1)';
+                    }, 200);
+                }
+                
+            } catch (error) {
+                console.error('Error in selectMood:', error);
+            }
+        }
+
+        function selectOption(value, element) {
+            const container = element.closest('.step');
+            const options = container.querySelectorAll('.option');
+            
+            options.forEach(option => option.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            if (currentStep === 2) {
+                assessmentData.situation = value;
+                document.getElementById('nextBtn2').disabled = false;
+                updateGoalsBasedOnSituation(value);
+            } else if (currentStep === 3) {
+                assessmentData.timeline = value;
+                document.getElementById('nextBtn3').disabled = false;
+            } else if (currentStep === 6) {
+                assessmentData.experience = value;
+                document.getElementById('nextBtn6').disabled = false;
+            }
+        }
+
+        function selectScale(value, element) {
+            try {
+                const scaleItems = document.querySelectorAll('.scale-item');
+                scaleItems.forEach(item => item.classList.remove('selected'));
+                
+                element.classList.add('selected');
+                assessmentData.intensity = value;
+                
+                const nextBtn = document.getElementById('nextBtn4');
+                if (nextBtn) {
+                    nextBtn.disabled = false;
+                    // Add visual feedback
+                    nextBtn.style.transform = 'scale(1.05)';
+                    setTimeout(() => {
+                        nextBtn.style.transform = 'scale(1)';
+                    }, 200);
+                }
+                
+                // Add intensity feedback
+                showIntensityFeedback(value, element);
+                
+            } catch (error) {
+                console.error('Error in selectScale:', error);
+            }
+        }
+        
+        function showIntensityFeedback(value, element) {
+            // Remove any existing feedback
+            const existingFeedback = document.querySelector('.intensity-feedback');
+            if (existingFeedback) {
+                existingFeedback.remove();
+            }
+            
+            // Create feedback message
+            const feedback = document.createElement('div');
+            feedback.className = 'intensity-feedback';
+            feedback.style.cssText = `
+                text-align: center;
+                margin-top: 15px;
+                padding: 10px;
+                border-radius: 8px;
+                font-size: 0.9rem;
+                font-weight: 500;
+                animation: fadeIn 0.3s ease-out;
+            `;
+            
+            if (value <= 3) {
+                feedback.textContent = 'This seems manageable - we\'ll focus on gentle improvements.';
+                feedback.style.background = '#e6fffa';
+                feedback.style.color = '#065f46';
+            } else if (value <= 6) {
+                feedback.textContent = 'This is having a noticeable impact - let\'s work on effective strategies.';
+                feedback.style.background = '#fef3cd';
+                feedback.style.color = '#78350f';
+            } else {
+                feedback.textContent = 'This is really affecting you - we\'ll prioritize immediate support.';
+                feedback.style.background = '#fee2e2';
+                feedback.style.color = '#7f1d1d';
+            }
+            
+            // Insert after the scale selector
+            const scaleContainer = element.closest('.step');
+            const scaleSelector = scaleContainer.querySelector('.scale-selector');
+            if (scaleSelector && scaleSelector.parentNode) {
+                scaleSelector.parentNode.insertBefore(feedback, scaleSelector.nextSibling);
+            }
+        }
+
+        // Addiction Assessment Functions
+        let addictionData = {};
+        
+        function selectAddictionOption(element, questionId) {
+            try {
+                // Remove selection from other options in the same question group
+                const questionGroup = element.closest('.question-group');
+                const options = questionGroup.querySelectorAll('.option');
+                options.forEach(option => option.classList.remove('selected'));
+                
+                // Select the clicked option
+                element.classList.add('selected');
+                
+                // Store the selected value
+                addictionData[questionId] = element.textContent.trim();
+                
+                // Enable save button if all questions are answered
+                checkAddictionCompletion();
+                
+            } catch (error) {
+                console.error('Error in selectAddictionOption:', error);
+            }
+        }
+        
+        function checkAddictionCompletion() {
+            const requiredQuestions = [
+                'cigarettes', 'vapes', 'cigarettes_per_day', 'alcohol_frequency', 
+                'alcohol_quantity', 'alcohol_control', 'prescription_use', 
+                'recreational_drugs', 'social_media_time', 'gaming_time', 
+                'spending_control', 'relationship_impact', 'health_impact', 'help_interest'
+            ];
+            
+            const answeredQuestions = requiredQuestions.filter(q => addictionData[q]);
+            const saveButton = document.querySelector('button[onclick="saveAddictionAssessment()"]');
+            
+            if (saveButton) {
+                if (answeredQuestions.length === requiredQuestions.length) {
+                    saveButton.disabled = false;
+                    saveButton.style.opacity = '1';
+                    saveButton.style.cursor = 'pointer';
+                } else {
+                    saveButton.disabled = true;
+                    saveButton.style.opacity = '0.6';
+                    saveButton.style.cursor = 'not-allowed';
+                }
+            }
+        }
+        
+        function saveAddictionAssessment() {
+            try {
+                const username = localStorage.getItem('heartwise_current_user');
+                if (!username) {
+                    alert('Please log in to save your assessment.');
+                    return;
+                }
+                
+                // Create addiction assessment object
+                const addictionAssessment = {
+                    id: Date.now(),
+                    timestamp: new Date().toISOString(),
+                    date: new Date().toLocaleDateString(),
+                    time: new Date().toLocaleTimeString(),
+                    type: 'addiction',
+                    data: { ...addictionData }
+                };
+                
+                // Get existing user data
+                let users = JSON.parse(localStorage.getItem('heartwise_users') || '{}');
+                if (!users[username]) users[username] = { password: '', assessments: [] };
+                
+                // Add the addiction assessment
+                users[username].assessments.push(addictionAssessment);
+                localStorage.setItem('heartwise_users', JSON.stringify(users));
+                
+                // Show success message
+                showAddictionSaveSuccess();
+                
+                // Reset form
+                resetAddictionForm();
+                
+                // Update dashboard
+                updateDashboardStats();
+                
+            } catch (error) {
+                console.error('Error saving addiction assessment:', error);
+                alert('Error saving assessment. Please try again.');
+            }
+        }
+        
+        function showAddictionSaveSuccess() {
+            const message = document.createElement('div');
+            message.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(135deg, #48bb78, #38a169);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 12px;
+                box-shadow: 0 8px 25px rgba(72, 187, 120, 0.3);
+                z-index: 1000;
+                font-weight: 600;
+                animation: slideInDown 0.3s ease-out;
+            `;
+            message.textContent = '✅ Addiction assessment saved successfully!';
+            
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.remove();
+            }, 3000);
+        }
+        
+        function resetAddictionForm() {
+            // Clear all selections
+            const options = document.querySelectorAll('#addictions .option');
+            options.forEach(option => option.classList.remove('selected'));
+            
+            // Reset addiction data
+            addictionData = {};
+            
+            // Disable save button
+            const saveButton = document.querySelector('button[onclick="saveAddictionAssessment()"]');
+            if (saveButton) {
+                saveButton.disabled = true;
+                saveButton.style.opacity = '0.6';
+                saveButton.style.cursor = 'not-allowed';
+            }
+        }
+
+        // Addiction Guidance Functions
+        function showAddictionGuidance() {
+            try {
+                // Check if all questions are answered
+                const requiredQuestions = [
+                    'cigarettes', 'vapes', 'cigarettes_per_day', 'alcohol_frequency', 
+                    'alcohol_quantity', 'alcohol_control', 'prescription_use', 
+                    'recreational_drugs', 'social_media_time', 'gaming_time', 
+                    'spending_control', 'relationship_impact', 'health_impact', 'help_interest'
+                ];
+                
+                const answeredQuestions = requiredQuestions.filter(q => addictionData[q]);
+                
+                if (answeredQuestions.length < requiredQuestions.length) {
+                    alert('Please complete the assessment first to get personalized guidance.');
+                    return;
+                }
+                
+                // Generate and display guidance
+                const guidanceContent = generateAddictionGuidance();
+                document.getElementById('guidanceContent').innerHTML = guidanceContent;
+                document.getElementById('addictionGuidance').style.display = 'block';
+                
+                // Scroll to guidance
+                document.getElementById('addictionGuidance').scrollIntoView({ behavior: 'smooth' });
+                
+            } catch (error) {
+                console.error('Error showing addiction guidance:', error);
+                alert('Error generating guidance. Please try again.');
+            }
+        }
+
+        function hideAddictionGuidance() {
+            document.getElementById('addictionGuidance').style.display = 'none';
+        }
+
+        function generateAddictionGuidance() {
+            try {
+                let guidanceHTML = '';
+                let overallRisk = 'low';
+                
+                // Analyze smoking/vaping
+                const smokingGuidance = analyzeSmokingVaping();
+                guidanceHTML += smokingGuidance.html;
+                if (smokingGuidance.risk === 'high') overallRisk = 'high';
+                else if (smokingGuidance.risk === 'medium' && overallRisk === 'low') overallRisk = 'medium';
+                
+                // Analyze alcohol
+                const alcoholGuidance = analyzeAlcohol();
+                guidanceHTML += alcoholGuidance.html;
+                if (alcoholGuidance.risk === 'high') overallRisk = 'high';
+                else if (alcoholGuidance.risk === 'medium' && overallRisk === 'low') overallRisk = 'medium';
+                
+                // Analyze drugs
+                const drugGuidance = analyzeDrugs();
+                guidanceHTML += drugGuidance.html;
+                if (drugGuidance.risk === 'high') overallRisk = 'high';
+                else if (drugGuidance.risk === 'medium' && overallRisk === 'low') overallRisk = 'medium';
+                
+                // Analyze behavioral addictions
+                const behavioralGuidance = analyzeBehavioralAddictions();
+                guidanceHTML += behavioralGuidance.html;
+                if (behavioralGuidance.risk === 'high') overallRisk = 'high';
+                else if (behavioralGuidance.risk === 'medium' && overallRisk === 'low') overallRisk = 'medium';
+                
+                // Add overall recovery plan
+                guidanceHTML += generateOverallRecoveryPlan(overallRisk);
+                
+                // Add emergency contacts
+                guidanceHTML += generateEmergencyContacts();
+                
+                return guidanceHTML;
+                
+            } catch (error) {
+                console.error('Error generating guidance:', error);
+                return '<p>Error generating guidance. Please try again.</p>';
+            }
+        }
+
+        function analyzeSmokingVaping() {
+            const cigarettes = addictionData.cigarettes;
+            const vapes = addictionData.vapes;
+            const cigarettesPerDay = addictionData.cigarettes_per_day;
+            
+            let risk = 'low';
+            let content = '';
+            
+            if (cigarettes === 'Yes, regularly' || cigarettes === 'Occasionally' || 
+                vapes === 'Daily use' || vapes === 'Several times a week') {
+                risk = 'high';
+                content = `
+                    <div class="guidance-section high-risk">
+                        <div class="guidance-title">🚬 Smoking & Vaping - High Priority</div>
+                        <div class="guidance-content">
+                            Your smoking/vaping habits are significantly impacting your health and relationships. 
+                            This is a critical area that requires immediate attention and support.
+                        </div>
+                        <div class="guidance-tips">
+                            <h4>🚀 Immediate Action Steps:</h4>
+                            <div class="tip-item">
+                                <div class="tip-icon">📱</div>
+                                <div class="tip-text">Download a quit smoking app (like QuitNow or Smoke Free)</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">🏥</div>
+                                <div class="tip-text">Talk to your doctor about nicotine replacement therapy</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">🧘</div>
+                                <div class="tip-text">Practice deep breathing exercises when cravings hit</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">💧</div>
+                                <div class="tip-text">Stay hydrated and chew sugar-free gum</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">📅</div>
+                                <div class="tip-text">Set a quit date within the next 7 days</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (cigarettes === 'Used to smoke' || vapes === 'Rarely') {
+                risk = 'medium';
+                content = `
+                    <div class="guidance-section medium-risk">
+                        <div class="guidance-title">🚬 Smoking & Vaping - Moderate Concern</div>
+                        <div class="guidance-content">
+                            You've made progress in reducing smoking/vaping, but there's still room for improvement. 
+                            Let's work on completely eliminating these habits.
+                        </div>
+                        <div class="guidance-tips">
+                            <h4>🎯 Next Steps:</h4>
+                            <div class="tip-item">
+                                <div class="tip-icon">✅</div>
+                                <div class="tip-text">Celebrate your progress so far</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">🎯</div>
+                                <div class="tip-text">Set a goal to quit completely within 30 days</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">🧠</div>
+                                <div class="tip-text">Identify your triggers and avoid them</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                content = `
+                    <div class="guidance-section low-risk">
+                        <div class="guidance-title">🚬 Smoking & Vaping - Great Job!</div>
+                        <div class="guidance-content">
+                            You're not smoking or vaping - that's excellent! Keep up this healthy choice.
+                        </div>
+                        <div class="guidance-tips">
+                            <h4>💪 Stay Strong:</h4>
+                            <div class="tip-item">
+                                <div class="tip-icon">🌟</div>
+                                <div class="tip-text">Support friends who are trying to quit</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">📚</div>
+                                <div class="tip-text">Learn about the dangers to help others</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            return { html: content, risk: risk };
+        }
+
+        function analyzeAlcohol() {
+            const frequency = addictionData.alcohol_frequency;
+            const quantity = addictionData.alcohol_quantity;
+            const control = addictionData.alcohol_control;
+            
+            let risk = 'low';
+            let content = '';
+            
+            if (frequency === 'Daily' || frequency === 'Several times a week' || 
+                quantity === '5-6 drinks' || quantity === '7+ drinks' || 
+                control === 'Yes, often') {
+                risk = 'high';
+                content = `
+                    <div class="guidance-section high-risk">
+                        <div class="guidance-title">🍺 Alcohol - High Priority</div>
+                        <div class="guidance-content">
+                            Your alcohol consumption patterns indicate a high risk for alcohol-related problems. 
+                            This requires immediate attention and professional support.
+                        </div>
+                        <div class="guidance-tips">
+                            <h4>🚨 Critical Steps:</h4>
+                            <div class="tip-item">
+                                <div class="tip-icon">🏥</div>
+                                <div class="tip-text">Seek professional help from a counselor or addiction specialist</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">📞</div>
+                                <div class="tip-text">Call a helpline for immediate support</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">👥</div>
+                                <div class="tip-text">Join a support group (AA or similar)</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">📅</div>
+                                <div class="tip-text">Set a goal to reduce drinking by 50% this month</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">🚫</div>
+                                <div class="tip-text">Remove alcohol from your home</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (frequency === 'Once a week' || quantity === '3-4 drinks' || 
+                       control === 'Sometimes') {
+                risk = 'medium';
+                content = `
+                    <div class="guidance-section medium-risk">
+                        <div class="guidance-title">🍺 Alcohol - Moderate Concern</div>
+                        <div class="guidance-content">
+                            Your alcohol use shows some concerning patterns. Let's work on developing healthier habits.
+                        </div>
+                        <div class="guidance-tips">
+                            <h4>🎯 Improvement Steps:</h4>
+                            <div class="tip-item">
+                                <div class="tip-icon">📊</div>
+                                <div class="tip-text">Track your drinking with a journal or app</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">🎯</div>
+                                <div class="tip-text">Set a limit of 2 drinks per occasion</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">🚫</div>
+                                <div class="tip-text">Have alcohol-free days each week</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                content = `
+                    <div class="guidance-section low-risk">
+                        <div class="guidance-title">🍺 Alcohol - Healthy Habits</div>
+                        <div class="guidance-content">
+                            You're maintaining healthy alcohol habits. Keep up the good work!
+                        </div>
+                        <div class="guidance-tips">
+                            <h4>💪 Stay Healthy:</h4>
+                            <div class="tip-item">
+                                <div class="tip-icon">🌟</div>
+                                <div class="tip-text">Continue to drink responsibly</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">📚</div>
+                                <div class="tip-text">Learn about alcohol's effects on relationships</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            return { html: content, risk: risk };
+        }
+
+        function analyzeDrugs() {
+            const prescription = addictionData.prescription_use;
+            const recreational = addictionData.recreational_drugs;
+            
+            let risk = 'low';
+            let content = '';
+            
+            if (prescription === 'Sometimes take more' || prescription === 'Often take more' || 
+                recreational === 'Yes, regularly' || recreational === 'Occasionally') {
+                risk = 'high';
+                content = `
+                    <div class="guidance-section high-risk">
+                        <div class="guidance-title">💊 Drug Use - High Priority</div>
+                        <div class="guidance-content">
+                            Your drug use patterns indicate serious risks. This requires immediate professional intervention.
+                        </div>
+                        <div class="guidance-tips">
+                            <h4>🚨 Emergency Steps:</h4>
+                            <div class="tip-item">
+                                <div class="tip-icon">🏥</div>
+                                <div class="tip-text">Seek immediate medical help</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">📞</div>
+                                <div class="tip-text">Call a drug addiction helpline</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">👥</div>
+                                <div class="tip-text">Tell a trusted adult or counselor</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">🚫</div>
+                                <div class="tip-text">Stop using immediately if possible</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (prescription === 'Mostly as prescribed' || recreational === 'Once or twice') {
+                risk = 'medium';
+                content = `
+                    <div class="guidance-section medium-risk">
+                        <div class="guidance-title">💊 Drug Use - Caution</div>
+                        <div class="guidance-content">
+                            Be careful with prescription medications and avoid recreational drug use.
+                        </div>
+                        <div class="guidance-tips">
+                            <h4>⚠️ Safety Steps:</h4>
+                            <div class="tip-item">
+                                <div class="tip-icon">💊</div>
+                                <div class="tip-text">Always follow prescription instructions exactly</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">🚫</div>
+                                <div class="tip-text">Never share or sell prescription medications</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">📚</div>
+                                <div class="tip-text">Learn about drug risks and effects</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                content = `
+                    <div class="guidance-section low-risk">
+                        <div class="guidance-title">💊 Drug Use - Safe Practices</div>
+                        <div class="guidance-content">
+                            You're following safe practices with medications. Keep it up!
+                        </div>
+                    </div>
+                `;
+            }
+            
+            return { html: content, risk: risk };
+        }
+
+        function analyzeBehavioralAddictions() {
+            const socialMedia = addictionData.social_media_time;
+            const gaming = addictionData.gaming_time;
+            const spending = addictionData.spending_control;
+            
+            let risk = 'low';
+            let content = '';
+            
+            if (socialMedia.includes('4+') || socialMedia.includes('6+') || 
+                gaming === 'Yes, it\'s a problem' || spending === 'Yes, often') {
+                risk = 'medium';
+                content = `
+                    <div class="guidance-section medium-risk">
+                        <div class="guidance-title">🎮 Behavioral Addictions - Attention Needed</div>
+                        <div class="guidance-content">
+                            Your digital and spending habits may be affecting your daily life and relationships.
+                        </div>
+                        <div class="guidance-tips">
+                            <h4>🎯 Digital Wellness Steps:</h4>
+                            <div class="tip-item">
+                                <div class="tip-icon">⏰</div>
+                                <div class="tip-text">Set daily time limits for social media and gaming</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">📱</div>
+                                <div class="tip-text">Use app timers and screen time tracking</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">💰</div>
+                                <div class="tip-text">Create a budget and stick to it</div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">🏃</div>
+                                <div class="tip-text">Replace screen time with physical activities</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                content = `
+                    <div class="guidance-section low-risk">
+                        <div class="guidance-title">🎮 Behavioral Addictions - Good Balance</div>
+                        <div class="guidance-content">
+                            You're maintaining a healthy balance with technology and spending.
+                        </div>
+                    </div>
+                `;
+            }
+            
+            return { html: content, risk: risk };
+        }
+
+        function generateOverallRecoveryPlan(overallRisk) {
+            let riskClass = overallRisk === 'high' ? 'high-risk' : overallRisk === 'medium' ? 'medium-risk' : 'low-risk';
+            let riskTitle = overallRisk === 'high' ? '🚨 High Priority Recovery Plan' : 
+                           overallRisk === 'medium' ? '⚠️ Moderate Priority Recovery Plan' : '✅ Maintenance Plan';
+            
+            let content = `
+                <div class="guidance-section ${riskClass}">
+                    <div class="guidance-title">${riskTitle}</div>
+                    <div class="guidance-content">
+                        Based on your assessment, here's your personalized recovery plan:
+                    </div>
+                    <div class="guidance-tips">
+                        <h4>🎯 Your Recovery Goals:</h4>
+            `;
+            
+            if (overallRisk === 'high') {
+                content += `
+                        <div class="tip-item">
+                            <div class="tip-icon">🚨</div>
+                            <div class="tip-text">Seek professional help within the next 7 days</div>
+                        </div>
+                        <div class="tip-item">
+                            <div class="tip-icon">📞</div>
+                            <div class="tip-text">Call addiction helplines for immediate support</div>
+                        </div>
+                        <div class="tip-item">
+                            <div class="tip-icon">👥</div>
+                            <div class="tip-text">Join support groups and tell trusted friends/family</div>
+                        </div>
+                        <div class="tip-item">
+                            <div class="tip-icon">📅</div>
+                            <div class="tip-text">Set daily goals and track your progress</div>
+                        </div>
+                        <div class="tip-item">
+                            <div class="tip-icon">🏥</div>
+                            <div class="tip-text">Consider inpatient treatment if recommended</div>
+                        </div>
+                `;
+            } else if (overallRisk === 'medium') {
+                content += `
+                        <div class="tip-item">
+                            <div class="tip-icon">⚠️</div>
+                            <div class="tip-text">Reduce use by 50% within the next 30 days</div>
+                        </div>
+                        <div class="tip-item">
+                            <div class="tip-icon">📊</div>
+                            <div class="tip-text">Track your progress daily</div>
+                        </div>
+                        <div class="tip-item">
+                            <div class="tip-icon">🎯</div>
+                            <div class="tip-text">Set specific, achievable goals</div>
+                        </div>
+                        <div class="tip-item">
+                            <div class="tip-icon">🧘</div>
+                            <div class="tip-text">Learn stress management techniques</div>
+                        </div>
+                        <div class="tip-item">
+                            <div class="tip-icon">👥</div>
+                            <div class="tip-text">Find an accountability partner</div>
+                        </div>
+                `;
+            } else {
+                content += `
+                        <div class="tip-item">
+                            <div class="tip-icon">✅</div>
+                            <div class="tip-text">Maintain your current healthy habits</div>
+                        </div>
+                        <div class="tip-item">
+                            <div class="tip-icon">📚</div>
+                            <div class="tip-text">Continue learning about addiction prevention</div>
+                        </div>
+                        <div class="tip-item">
+                            <div class="tip-icon">🌟</div>
+                            <div class="tip-text">Support others who are struggling</div>
+                        </div>
+                        <div class="tip-item">
+                            <div class="tip-icon">🎯</div>
+                            <div class="tip-text">Set new wellness goals</div>
+                        </div>
+                `;
+            }
+            
+            content += `
+                    </div>
+                </div>
+            `;
+            
+            return content;
+        }
+
+        function generateEmergencyContacts() {
+            return `
+                <div class="emergency-contact">
+                    <h4>🚨 Need Immediate Help?</h4>
+                    <p>If you're in crisis or need immediate support, these resources are available 24/7:</p>
+                    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 20px;">
+                        <button class="emergency-button" onclick="window.open('tel:988')">📞 Suicide & Crisis Lifeline (988)</button>
+                        <button class="emergency-button" onclick="window.open('tel:1-800-662-4357')">🏥 SAMHSA Helpline</button>
+                        <button class="emergency-button" onclick="window.open('https://www.samhsa.gov/find-help/national-helpline')">🌐 Find Treatment</button>
+                    </div>
+                    <p style="margin-top: 20px; font-size: 0.9rem; opacity: 0.8;">
+                        Remember: You're not alone, and help is always available. Your life matters.
+                    </p>
+                </div>
+            `;
+        }
+
+        function saveGuidanceToDashboard() {
+            try {
+                const username = localStorage.getItem('heartwise_current_user');
+                if (!username) {
+                    alert('Please log in to save your guidance.');
+                    return;
+                }
+                
+                // Create guidance summary
+                const guidanceSummary = {
+                    id: Date.now(),
+                    timestamp: new Date().toISOString(),
+                    date: new Date().toLocaleDateString(),
+                    time: new Date().toLocaleTimeString(),
+                    type: 'addiction_guidance',
+                    data: { ...addictionData },
+                    guidance: document.getElementById('guidanceContent').innerHTML
+                };
+                
+                // Get existing user data
+                let users = JSON.parse(localStorage.getItem('heartwise_users') || '{}');
+                if (!users[username]) users[username] = { password: '', assessments: [] };
+                
+                // Add the guidance
+                users[username].assessments.push(guidanceSummary);
+                localStorage.setItem('heartwise_users', JSON.stringify(users));
+                
+                // Show success message
+                alert('✅ Guidance saved to your dashboard! You can view it anytime in "My Journey".');
+                
+                // Update dashboard
+                updateDashboardStats();
+                
+            } catch (error) {
+                console.error('Error saving guidance:', error);
+                alert('Error saving guidance. Please try again.');
+            }
+        }
+
+        function toggleMultiSelect(value, element) {
+            try {
+                element.classList.toggle('selected');
+                
+                if (currentStep === 5) {
+                    // Handle support system
+                    if (element.classList.contains('selected')) {
+                        if (!assessmentData.support.includes(value)) {
+                            assessmentData.support.push(value);
+                        }
+                    } else {
+                        assessmentData.support = assessmentData.support.filter(item => item !== value);
+                    }
+                } else if (currentStep === 7) {
+                    // Handle goals with improved UX
+                    if (element.classList.contains('selected')) {
+                        if (!assessmentData.goals.includes(value) && assessmentData.goals.length < 3) {
+                            assessmentData.goals.push(value);
+                        } else if (assessmentData.goals.length >= 3) {
+                            element.classList.remove('selected');
+                            
+                            // Show better feedback for goal limit
+                            showGoalLimitMessage();
+                            return;
+                        }
+                    } else {
+                        assessmentData.goals = assessmentData.goals.filter(item => item !== value);
+                    }
+                    
+                    // Update button state
+                    const nextBtn = document.getElementById('nextBtn7');
+                    if (nextBtn) {
+                        nextBtn.disabled = assessmentData.goals.length === 0;
+                    }
+                    
+                    // Update goal counter
+                    updateGoalCounter();
+                }
+                
+            } catch (error) {
+                console.error('Error in toggleMultiSelect:', error);
+            }
+        }
+        
+        function showGoalLimitMessage() {
+            // Create a more elegant message than alert
+            const message = document.createElement('div');
+            message.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(102, 126, 234, 0.95);
+                color: white;
+                padding: 20px 30px;
+                border-radius: 12px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                z-index: 1000;
+                text-align: center;
+                font-weight: 500;
+                backdrop-filter: blur(10px);
+                animation: fadeIn 0.3s ease-out;
+            `;
+            message.textContent = 'Please select up to 3 goals only. This helps us focus on what matters most.';
+            
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.style.opacity = '0';
+                setTimeout(() => message.remove(), 300);
+            }, 2000);
+        }
+        
+        function updateGoalCounter() {
+            // Find or create goal counter
+            let counter = document.getElementById('goalCounter');
+            if (!counter) {
+                counter = document.createElement('div');
+                counter.id = 'goalCounter';
+                counter.style.cssText = `
+                    text-align: center;
+                    margin-top: 15px;
+                    font-size: 0.9rem;
+                    color: #667eea;
+                    font-weight: 500;
+                `;
+                
+                const goalsOptions = document.getElementById('goalsOptions');
+                if (goalsOptions && goalsOptions.parentNode) {
+                    goalsOptions.parentNode.insertBefore(counter, goalsOptions.nextSibling);
+                }
+            }
+            
+            const selected = assessmentData.goals.length;
+            counter.textContent = `${selected}/3 goals selected`;
+            
+            if (selected === 3) {
+                counter.style.color = '#48bb78';
+                counter.textContent += ' ✓';
+            } else {
+                counter.style.color = '#667eea';
+            }
+        }
+
+        function updateGoalsBasedOnSituation(situation) {
+            try {
+                const goalsOptions = document.getElementById('goalsOptions');
+                if (!goalsOptions) {
+                    console.error('goalsOptions element not found');
+                    return;
+                }
+                
+                let goals = [];
+
+                // Determine which goals to show based on situation
+                if (situation.includes('crush') || assessmentData.type === 'crush') {
+                    goals = questionConfigs.crush?.goals || [];
+                } else if (situation.includes('relationship') || assessmentData.type === 'relationship') {
+                    goals = questionConfigs.relationship?.goals || [];
+                } else if (situation.includes('breakup') || assessmentData.type === 'breakup') {
+                    goals = questionConfigs.breakup?.goals || [];
+                } else {
+                    // Default goals for mixed or custom situations
+                    goals = [
+                        { id: 'build-confidence', title: 'Build my self-confidence' },
+                        { id: 'better-communication', title: 'Communicate more effectively' },
+                        { id: 'understand-feelings', title: 'Better understand my feelings' },
+                        { id: 'set-boundaries', title: 'Set healthy boundaries' },
+                        { id: 'make-decision', title: 'Make a difficult decision' },
+                        { id: 'cope-emotions', title: 'Cope with difficult emotions' },
+                        { id: 'improve-relationships', title: 'Improve my relationships overall' },
+                        { id: 'move-forward', title: 'Move forward in my life' }
+                    ];
+                }
+
+                if (goals.length === 0) {
+                    console.warn('No goals found for situation:', situation);
+                    return;
+                }
+
+                let goalsHTML = '';
+                goals.forEach(goal => {
+                    goalsHTML += `
+                        <div class="multi-option" onclick="toggleMultiSelect('${goal.id}', this)" role="button" tabindex="0">
+                            <div>${goal.title}</div>
+                        </div>
+                    `;
+                });
+                
+                goalsOptions.innerHTML = goalsHTML;
+                
+                // Add keyboard navigation for new elements
+                setTimeout(() => {
+                    const multiOptions = goalsOptions.querySelectorAll('.multi-option[role="button"]');
+                    multiOptions.forEach(option => {
+                        option.addEventListener('keydown', function(e) {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                option.click();
+                            }
+                        });
+                    });
+                }, 100);
+                
+            } catch (error) {
+                console.error('Error updating goals based on situation:', error);
+            }
+        }
+
+        function nextStep() {
+            if (currentStep >= totalSteps) return;
+            
+            const currentStepElement = document.getElementById(`step${currentStep}`);
+            const nextStepElement = document.getElementById(`step${currentStep + 1}`);
+            
+            if (!currentStepElement || !nextStepElement) return;
+            
+            // Add transition effect
+            currentStepElement.style.opacity = '0';
+            currentStepElement.style.transform = 'translateX(-30px)';
+            
+            setTimeout(() => {
+                currentStepElement.classList.remove('active');
+                currentStep++;
+                
+                nextStepElement.classList.add('active');
+                nextStepElement.style.opacity = '0';
+                nextStepElement.style.transform = 'translateX(30px)';
+                
+                setTimeout(() => {
+                    nextStepElement.style.opacity = '1';
+                    nextStepElement.style.transform = 'translateX(0)';
+                }, 50);
+                
+                updateProgress();
+                validateCurrentStep();
+            }, 200);
+        }
+
+        function previousStep() {
+            if (currentStep <= 1) return;
+            
+            const currentStepElement = document.getElementById(`step${currentStep}`);
+            const prevStepElement = document.getElementById(`step${currentStep - 1}`);
+            
+            if (!currentStepElement || !prevStepElement) return;
+            
+            // Add transition effect
+            currentStepElement.style.opacity = '0';
+            currentStepElement.style.transform = 'translateX(30px)';
+            
+            setTimeout(() => {
+                currentStepElement.classList.remove('active');
+                currentStep--;
+                
+                prevStepElement.classList.add('active');
+                prevStepElement.style.opacity = '0';
+                prevStepElement.style.transform = 'translateX(-30px)';
+                
+                setTimeout(() => {
+                    prevStepElement.style.opacity = '1';
+                    prevStepElement.style.transform = 'translateX(0)';
+                }, 50);
+                
+                updateProgress();
+                validateCurrentStep();
+            }, 200);
+        }
+        
+        function validateCurrentStep() {
+            // Re-validate the current step to ensure proper button states
+            const stepElement = document.getElementById(`step${currentStep}`);
+            if (!stepElement) return;
+            
+            const nextButton = stepElement.querySelector('.btn:not(.btn-secondary)');
+            if (!nextButton) return;
+            
+            // Check if current step has valid selections
+            let isValid = false;
+            
+            switch(currentStep) {
+                case 1:
+                    isValid = assessmentData.mood !== '';
+                    break;
+                case 2:
+                    isValid = assessmentData.situation !== '';
+                    break;
+                case 3:
+                    isValid = assessmentData.timeline !== '';
+                    break;
+                case 4:
+                    isValid = assessmentData.intensity > 0;
+                    break;
+                case 5:
+                    isValid = true; // Support system is optional
+                    break;
+                case 6:
+                    isValid = assessmentData.experience !== '';
+                    break;
+                case 7:
+                    isValid = assessmentData.goals.length > 0;
+                    break;
+                case 8:
+                    isValid = true; // Final step
+                    break;
+            }
+            
+            if (nextButton.id && nextButton.id.startsWith('nextBtn')) {
+                nextButton.disabled = !isValid;
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `Question ${currentStep} of ${totalSteps}`;
+        }
+
+        function generateGuidance() {
+            const generateButton = event.target;
+            
+            // Add loading state
+            generateButton.classList.add('loading');
+            generateButton.disabled = true;
+            generateButton.textContent = 'Creating Your Plan...';
+            
+            // Get personal message and urgency
+            assessmentData.message = document.getElementById('personalMessage').value;
+            assessmentData.urgent = document.getElementById('urgentHelp').checked;
+            
+            // Simulate processing time for better UX
+            setTimeout(() => {
+                try {
+                    // Hide assessment flow with animation
+                    const assessmentFlow = document.getElementById('assessment-flow');
+                    assessmentFlow.style.opacity = '0';
+                    assessmentFlow.style.transform = 'translateY(-20px)';
+                    
+                    setTimeout(() => {
+                        assessmentFlow.style.display = 'none';
+                        
+                        // Show results with animation
+                        const results = document.getElementById('results');
+                        results.style.display = 'block';
+                        results.style.opacity = '0';
+                        results.style.transform = 'translateY(20px)';
+                        
+                        // Generate highly personalized guidance
+                        const guidanceContent = generateAdvancedGuidance();
+                        document.getElementById('guidance-content').innerHTML = guidanceContent;
+                        
+                        setTimeout(() => {
+                            results.style.opacity = '1';
+                            results.style.transform = 'translateY(0)';
+                        }, 100);
+                        
+                        // Update stats counter with animation
+                        updateStatsCounter();
+                        
+                        // Reset button state
+                        generateButton.classList.remove('loading');
+                        generateButton.disabled = false;
+                        generateButton.textContent = 'Get My Personalized Guidance';
+                        
+                    }, 300);
+                    
+                } catch (error) {
+                    console.error('Error generating guidance:', error);
+                    alert('There was an error generating your guidance. Please try again.');
+                    
+                    // Reset button state
+                    generateButton.classList.remove('loading');
+                    generateButton.disabled = false;
+                    generateButton.textContent = 'Get My Personalized Guidance';
+                }
+            }, 1500); // Realistic processing time
+        }
+        
+        function updateStatsCounter() {
+            const helpedCount = document.getElementById('helped-count');
+            const currentCount = parseInt(helpedCount.textContent.replace(',', ''));
+            const newCount = currentCount + 1;
+            
+            // Animate the counter
+            let start = currentCount;
+            const duration = 1000;
+            const startTime = performance.now();
+            
+            function animateCounter(timestamp) {
+                const elapsed = timestamp - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                const current = Math.floor(start + (newCount - start) * progress);
+                helpedCount.textContent = current.toLocaleString();
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animateCounter);
+                }
+            }
+            
+            requestAnimationFrame(animateCounter);
+        }
+
+        function generateAdvancedGuidance() {
+            const { mood, situation, timeline, intensity, support, experience, goals, message, urgent, type } = assessmentData;
+            
+            let guidance = `<div class="guidance-content">`;
+            
+            // Urgent support message
+            if (urgent) {
+                guidance += `
+                    <div class="action-item" style="border-left-color: #f56565; background: rgba(245, 101, 101, 0.1);">
+                        <strong>🚨 Immediate Support</strong><br>
+                        Since you marked this as urgent, let's focus on immediate coping strategies first. Remember: you're not alone, and it's okay to ask for help. If you're in crisis, please reach out to a trusted adult or call a helpline.
+                    </div>
+                `;
+            }
+
+            // Personalized opening based on mood and intensity
+            guidance += generatePersonalizedOpening(mood, intensity, timeline);
+
+            // Situation-specific analysis and advice
+            guidance += generateSituationAnalysis(situation, timeline, experience, message);
+
+            // Goals-based action plan
+            guidance += generateActionPlan(goals, support, intensity, urgent);
+
+            // Timeline-based next steps
+            guidance += generateTimelineGuidance(timeline, situation, intensity);
+
+            // Support system utilization
+            guidance += generateSupportGuidance(support, situation);
+
+            // Personalized encouragement
+            guidance += generatePersonalizedEncouragement(experience, mood, goals);
+
+            guidance += `</div>`;
+            
+            return guidance;
+        }
+
+        function generatePersonalizedOpening(mood, intensity, timeline) {
+            let opening = `<div class="pathway">`;
+            
+            if (mood === 'overwhelmed' || intensity >= 8) {
+                opening += `<div class="pathway-title">🫂 First, Let's Breathe</div>
+                <p>I can sense you're dealing with something really intense right now (${intensity}/10). That's completely valid - relationship situations can feel overwhelming. Let's break this down into manageable pieces so you don't have to carry this weight alone.</p>`;
+            } else if (mood === 'excited' || mood === 'hopeful') {
+                opening += `<div class="pathway-title">✨ Your Positive Energy is Your Strength</div>
+                <p>I love that you're feeling ${mood} about this situation! That positive energy is going to serve you well. Let's channel that optimism into a practical plan that respects both your feelings and the other person's.</p>`;
+            } else if (mood === 'confused') {
+                opening += `<div class="pathway-title">🧭 Clarity Through Confusion</div>
+                <p>Feeling confused is actually a sign that you're thinking deeply about this situation - that's mature and healthy. Let's work together to untangle these feelings and find a clear path forward.</p>`;
+            } else if (mood === 'sad' || mood === 'angry') {
+                opening += `<div class="pathway-title">💙 Honoring Your Feelings</div>
+                <p>It takes courage to acknowledge that you're feeling ${mood}. These emotions are telling you something important about what matters to you. Let's explore this together and find healthy ways to process what you're experiencing.</p>`;
+            }
+            
+            opening += `</div>`;
+            return opening;
+        }
+
+        function generateSituationAnalysis(situation, timeline, experience, message) {
+            let analysis = `<div class="pathway">`;
+            
+            // Analyze based on specific situation
+            if (situation === 'new-crush' || situation === 'few-days') {
+                analysis += `<div class="pathway-title">🌱 New Feelings, Fresh Perspective</div>
+                <p>Since these feelings are new, you have a beautiful opportunity to approach this thoughtfully from the start. Here's what I recommend:</p>
+                <div class="timeline-item">
+                    <strong>Right Now:</strong> Give yourself permission to enjoy these feelings without pressure to act immediately.
+                </div>
+                <div class="timeline-item">
+                    <strong>Next Week:</strong> Focus on getting to know them better as a person through casual conversations.
+                </div>
+                <div class="timeline-item">
+                    <strong>Moving Forward:</strong> Let friendship develop naturally before considering romantic expression.
+                </div>`;
+            } else if (situation === 'long-crush' || situation === 'over-year') {
+                analysis += `<div class="pathway-title">⏳ Long-Term Feelings Deserve Resolution</div>
+                <p>Having feelings for someone for this long shows they mean something special to you. It's time to either take action or find closure:</p>
+                <div class="timeline-item">
+                    <strong>This Week:</strong> Decide if you want to express your feelings or work on moving forward.
+                </div>
+                <div class="timeline-item">
+                    <strong>Within 2 Weeks:</strong> If expressing feelings, plan how to do it respectfully and privately.
+                </div>
+                <div class="timeline-item">
+                    <strong>Ongoing:</strong> Either build on their response or begin the healing process of letting go.
+                </div>`;
+            } else if (situation === 'fresh-breakup' || situation === 'today-yesterday') {
+                analysis += `<div class="pathway-title">💔 Fresh Wounds Need Gentle Care</div>
+                <p>Since this just happened, your emotions are raw and that's completely normal. Here's your immediate care plan:</p>
+                <div class="timeline-item">
+                    <strong>Today:</strong> Focus on basic self-care - eat, hydrate, rest. Cry if you need to.
+                </div>
+                <div class="timeline-item">
+                    <strong>This Week:</strong> Avoid major decisions about the relationship. Let yourself feel the pain.
+                </div>
+                <div class="timeline-item">
+                    <strong>Next Few Weeks:</strong> Start rebuilding your routine and reconnecting with friends.
+                </div>`;
+            }
+            
+            // Add personal message analysis if provided
+            if (message && message.length > 50) {
+                analysis += `<div class="action-item">
+                    <strong>📝 Based on What You Shared:</strong><br>
+                    I read your detailed message, and I want you to know that your feelings are completely valid. ${analyzePersonalMessage(message)}
+                </div>`;
+            }
+            
+            analysis += `</div>`;
+            return analysis;
+        }
+
+        function analyzePersonalMessage(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            if (lowerMessage.includes('scared') || lowerMessage.includes('afraid')) {
+                return "I can hear the fear in your words, and that's okay. Fear often shows up when something really matters to us. Let's work on small, manageable steps that feel safer.";
+            } else if (lowerMessage.includes('confused') || lowerMessage.includes('don\'t know')) {
+                return "The confusion you're experiencing is actually your mind trying to process complex emotions. This is a sign you're being thoughtful, not that something's wrong with you.";
+            } else if (lowerMessage.includes('hurt') || lowerMessage.includes('pain')) {
+                return "The pain you're feeling is real and significant. Emotional pain deserves the same care and attention as physical pain - be gentle with yourself.";
+            } else if (lowerMessage.includes('tried') || lowerMessage.includes('nothing works')) {
+                return "I can see you've been working hard to handle this situation. Sometimes when our usual strategies aren't working, it's time to try a completely different approach.";
+            } else {
+                return "Thank you for sharing so openly with me. Your self-awareness and willingness to seek help shows real strength and maturity.";
+            }
+        }
+
+        function generateActionPlan(goals, support, intensity, urgent) {
+            let plan = `<div class="pathway">`;
+            plan += `<div class="pathway-title">🎯 Your Personalized Action Plan</div>`;
+            
+            if (urgent || intensity >= 7) {
+                plan += `<p><strong>Immediate Focus (Next 24-48 hours):</strong></p>`;
+            } else {
+                plan += `<p><strong>Your Priority Goals:</strong></p>`;
+            }
+            
+            goals.forEach((goal, index) => {
+                const actionSteps = getActionStepsForGoal(goal, intensity, urgent);
+                plan += `
+                    <div class="action-item">
+                        <strong>${index + 1}. ${getGoalTitle(goal)}</strong><br>
+                        ${actionSteps}
+                    </div>
+                `;
+            });
+            
+            plan += `</div>`;
+            return plan;
+        }
+
+        function getGoalTitle(goalId) {
+            const goalTitles = {
+                'build-confidence': 'Build Your Self-Confidence',
+                'better-communication': 'Improve Communication',
+                'understand-feelings': 'Understand Your Feelings',
+                'set-boundaries': 'Set Healthy Boundaries',
+                'make-decision': 'Make a Difficult Decision',
+                'cope-emotions': 'Cope with Emotions',
+                'express-feelings': 'Express Your Feelings',
+                'move-on': 'Move Forward Healthily',
+                'rebuild-trust': 'Rebuild Trust',
+                'process-emotions': 'Process Your Emotions',
+                'stop-contact': 'Create Healthy Distance'
+            };
+            return goalTitles[goalId] || 'Work on This Goal';
+        }
+
+        function getActionStepsForGoal(goalId, intensity, urgent) {
+            const actionSteps = {
+                'build-confidence': urgent ? 
+                    'Start with one small thing you like about yourself. Write it down. Repeat it when negative thoughts come up.' :
+                    'Daily: Write down 3 things you did well. Weekly: Try one new activity that challenges you positively.',
+                
+                'better-communication': urgent ?
+                    'Focus on "I feel..." statements instead of "You always..." Practice with a trusted friend first.' :
+                    'Practice active listening: repeat back what you heard before responding. Use "I" statements to express needs.',
+                
+                'understand-feelings': urgent ?
+                    'Name your emotion out loud. Ask: "What is this feeling trying to tell me about what I need?"' :
+                    'Keep a daily emotion journal. Rate feelings 1-10 and note what triggered them. Look for patterns.',
+                
+                'express-feelings': urgent ?
+                    'Choose one trusted person to talk to today. Start with "I\'m feeling..." rather than keeping it inside.' :
+                    'Plan what you want to say. Practice with a friend. Choose the right time and private space.',
+                
+                'process-emotions': urgent ?
+                    'Allow yourself to cry, journal, or talk to someone today. Don\'t try to "get over it" quickly.' :
+                    'Create a daily routine: 10 minutes for processing feelings through writing or meditation.'
+            };
+            
+            return actionSteps[goalId] || 'Take small, consistent steps toward this goal each day.';
+        }
+
+        function generateTimelineGuidance(timeline, situation, intensity) {
+            let timelineGuidance = `<div class="pathway">`;
+            timelineGuidance += `<div class="pathway-title">📅 Your Next Steps Timeline</div>`;
+            
+            if (intensity >= 8) {
+                timelineGuidance += `
+                    <div class="timeline-item"><strong>Today:</strong> Focus on immediate self-care and emotional regulation.</div>
+                    <div class="timeline-item"><strong>This Week:</strong> Reach out to your support system and avoid major decisions.</div>
+                    <div class="timeline-item"><strong>Next 2 Weeks:</strong> Start implementing one small positive change daily.</div>
+                    <div class="timeline-item"><strong>One Month:</strong> Reassess your progress and adjust your approach as needed.</div>
+                `;
+            } else {
+                timelineGuidance += `
+                    <div class="timeline-item"><strong>This Week:</strong> Implement one concrete action step from your plan.</div>
+                    <div class="timeline-item"><strong>Next 2 Weeks:</strong> Practice new communication or self-care strategies.</div>
+                    <div class="timeline-item"><strong>One Month:</strong> Evaluate progress on your main goals and celebrate small wins.</div>
+                    <div class="timeline-item"><strong>Ongoing:</strong> Continue building healthy patterns and seeking support when needed.</div>
+                `;
+            }
+            
+            timelineGuidance += `</div>`;
+            return timelineGuidance;
+        }
+
+        function generateSupportGuidance(support, situation) {
+            let supportGuidance = `<div class="pathway">`;
+            supportGuidance += `<div class="pathway-title">👥 Using Your Support Network</div>`;
+            
+            if (support.length === 0 || support.includes('none')) {
+                supportGuidance += `
+                    <p>I noticed you don't feel like you have people to talk to right now. That must feel lonely, but you're not as alone as you think:</p>
+                    <div class="action-item">
+                        • Consider reaching out to a school counselor - they're there specifically to help with situations like this
+                        • Online support communities can provide connection while you build local relationships
+                        • Sometimes family members can be more understanding than we expect - consider giving one person a chance
+                    </div>
+                `;
+            } else {
+                supportGuidance += `<p>You have some great support options. Here's how to use them effectively:</p>`;
+                
+                if (support.includes('close-friends')) {
+                    supportGuidance += `<div class="action-item"><strong>Close Friends:</strong> Share your feelings openly. They can offer perspective and emotional support. Ask for specific help: "Can you listen while I work through this?"</div>`;
+                }
+                
+                if (support.includes('family')) {
+                    supportGuidance += `<div class="action-item"><strong>Family:</strong> Even if they don't fully understand teen relationships, they love you. Share what you're comfortable with and ask for their advice on handling difficult emotions.</div>`;
+                }
+                
+                if (support.includes('counselor')) {
+                    supportGuidance += `<div class="action-item"><strong>School Counselor:</strong> They're trained specifically for situations like this. Schedule regular check-ins, especially during stressful times.</div>`;
+                }
+            }
+            
+            supportGuidance += `</div>`;
+            return supportGuidance;
+        }
+
+        function generatePersonalizedEncouragement(experience, mood, goals) {
+            let encouragement = `<div class="pathway" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));">`;
+            encouragement += `<div class="pathway-title">💪 Personal Message for You</div>`;
+            
+            if (experience === 'first-time') {
+                encouragement += `<p>This being your first experience with this kind of situation actually gives you an advantage - you get to approach it with fresh eyes and no bad habits to unlearn. Trust your instincts, take your time, and remember that everyone's first time navigating relationships is a learning experience.</p>`;
+            } else if (experience === 'complicated') {
+                encouragement += `<p>I hear that past experiences haven't been great, and that takes real courage to acknowledge. Your awareness of past patterns is actually your superpower here - it means you can make different choices this time. You deserve healthy, positive relationships, and you have the wisdom now to create them.</p>`;
+            } else if (experience === 'experienced') {
+                encouragement += `<p>Your past relationship experience is valuable, but every situation is unique. Trust what you've learned, but stay open to new approaches. Sometimes our most challenging situations teach us the most about what we really want and need.</p>`;
+            }
+            
+            // Add mood-specific encouragement
+            if (mood === 'sad' || mood === 'overwhelmed') {
+                encouragement += `<p><strong>Special note:</strong> I know you're struggling right now, but the fact that you're here seeking help shows incredible strength. These difficult emotions won't last forever, and you're building resilience every day you choose to keep moving forward.</p>`;
+            } else if (mood === 'hopeful' || mood === 'excited') {
+                encouragement += `<p><strong>Your optimism is contagious!</strong> Hold onto that positive energy - it will carry you through challenges and attract positive people into your life. Your hopeful attitude is one of your greatest assets.</p>`;
+            }
+            
+            encouragement += `<p style="font-style: italic; text-align: center; margin-top: 20px;">Remember: You are worthy of love, respect, and healthy relationships. This situation doesn't define you - how you handle it with wisdom and self-compassion does. ✨</p>`;
+            encouragement += `</div>`;
+            
+            return encouragement;
+        }
+
+        function startOver() {
+            const button = event.target;
+            button.classList.add('loading');
+            button.textContent = 'Resetting...';
+            
+            setTimeout(() => {
+                try {
+                    showMainContent();
+                    button.classList.remove('loading');
+                    button.textContent = 'Start Over';
+                    console.log('Assessment restarted successfully');
+                } catch (error) {
+                    console.error('Error restarting assessment:', error);
+                    button.classList.remove('loading');
+                    button.textContent = 'Start Over';
+                    handleError(error, 'restarting assessment');
+                }
+            }, 500);
+        }
+        
+        // Save assessment for logged-in user
+        function saveAndContinue() {
+            const button = event.target;
+            button.classList.add('loading');
+            button.textContent = 'Saving...';
+            setTimeout(() => {
+                try {
+                    const username = localStorage.getItem('heartwise_current_user');
+                    let users = JSON.parse(localStorage.getItem('heartwise_users') || '{}');
+                    if (!users[username]) users[username] = { password: '', assessments: [] };
+                    // Create a comprehensive save object
+                    const saveData = {
+                        id: Date.now(),
+                        timestamp: new Date().toISOString(),
+                        date: new Date().toLocaleDateString(),
+                        time: new Date().toLocaleTimeString(),
+                        assessmentData: { ...assessmentData },
+                        guidance: document.getElementById('guidance-content').innerHTML,
+                        type: assessmentData.type,
+                        summary: generateSaveSummary()
+                    };
+                    users[username].assessments.unshift(saveData);
+                    if (users[username].assessments.length > 10) {
+                        users[username].assessments.splice(10);
+                    }
+                    localStorage.setItem('heartwise_users', JSON.stringify(users));
+                    localStorage.setItem('heartwise_assessments', JSON.stringify(users[username].assessments));
+                    updateDashboardStats();
+                    button.classList.remove('loading');
+                    button.textContent = 'Saved!';
+                    button.style.background = '#48bb78';
+                    setTimeout(() => {
+                        showSaveSuccessMessage(saveData);
+                        showContent('dashboard', null);
+                        button.textContent = 'Save My Plan';
+                        button.style.background = '';
+                    }, 1000);
+                    console.log('Assessment saved successfully:', saveData);
+                } catch (error) {
+                    console.error('Error saving plan:', error);
+                    button.classList.remove('loading');
+                    button.textContent = 'Save My Plan';
+                    showSaveErrorMessage();
+                }
+            }, 1000);
+        }
+
+        // Generate summary for saved assessment
+        function generateSaveSummary() {
+            const { mood, situation, type, goals } = assessmentData;
+            let summary = '';
+            
+            if (type === 'crush') {
+                summary = 'Crush Assessment';
+            } else if (type === 'relationship') {
+                summary = 'Relationship Help';
+            } else if (type === 'breakup') {
+                summary = 'Breakup Recovery';
+            } else if (type === 'confidence') {
+                summary = 'Confidence Building';
+            } else if (type === 'friendship') {
+                summary = 'Friendship Support';
+            } else {
+                summary = 'Personal Guidance';
+            }
+            
+            if (goals.length > 0) {
+                summary += ` - ${goals.length} goals set`;
+            }
+            
+            return summary;
+        }
+
+        // Show save success message
+        function showSaveSuccessMessage(saveData) {
+            const message = document.createElement('div');
+            message.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(135deg, #48bb78, #38a169);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 12px;
+                box-shadow: 0 8px 25px rgba(72, 187, 120, 0.3);
+                z-index: 1000;
+                font-weight: 600;
+                animation: slideInDown 0.5s ease-out;
+            `;
+            message.textContent = `✅ Assessment saved successfully!`;
+            
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.style.opacity = '0';
+                setTimeout(() => message.remove(), 300);
+            }, 3000);
+        }
+
+        // Show save error message
+        function showSaveErrorMessage() {
+            const message = document.createElement('div');
+            message.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(135deg, #f56565, #e53e3e);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 12px;
+                box-shadow: 0 8px 25px rgba(245, 101, 101, 0.3);
+                z-index: 1000;
+                font-weight: 600;
+                animation: slideInDown 0.5s ease-out;
+            `;
+            message.textContent = `❌ Error saving assessment. Please try again.`;
+            
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.style.opacity = '0';
+                setTimeout(() => message.remove(), 300);
+            }, 3000);
+        }
+
+        // Update dashboard statistics and display saved assessments
+        function updateDashboardStats() {
+            try {
+                const username = localStorage.getItem('heartwise_current_user');
+                if (!username) return;
+                
+                let users = JSON.parse(localStorage.getItem('heartwise_users') || '{}');
+                let userData = users[username] || { assessments: [] };
+                const assessments = userData.assessments || [];
+                
+                // Update dashboard stats
+                const sessionsCount = document.getElementById('sessionsCount');
+                const relationshipCount = document.getElementById('relationshipCount');
+                const addictionCount = document.getElementById('addictionCount');
+                const recentMood = document.getElementById('recentMood');
+                const moodSubtitle = document.getElementById('moodSubtitle');
+                const savedAssessmentsList = document.getElementById('savedAssessmentsList');
+                const dashboardMessage = document.getElementById('dashboardMessage');
+                const dashboardActions = document.getElementById('dashboardActions');
+                
+                if (sessionsCount) sessionsCount.textContent = assessments.length;
+                
+                // Count different types of assessments
+                const relationshipAssessments = assessments.filter(a => !a.type || a.type === 'relationship');
+                const addictionAssessments = assessments.filter(a => a.type === 'addiction');
+                
+                if (relationshipCount) relationshipCount.textContent = relationshipAssessments.length;
+                if (addictionCount) addictionCount.textContent = addictionAssessments.length;
+                
+                if (assessments.length > 0) {
+                    // Most recent mood (from relationship assessments only)
+                    const latestRelationshipAssessment = relationshipAssessments[0];
+                    if (latestRelationshipAssessment && latestRelationshipAssessment.assessmentData && latestRelationshipAssessment.assessmentData.mood) {
+                        const moodEmojis = {
+                            'excited': '🤗',
+                            'happy': '😊',
+                            'hopeful': '🌟',
+                            'confused': '😕',
+                            'anxious': '😰',
+                            'sad': '😢',
+                            'overwhelmed': '😵',
+                            'angry': '😤'
+                        };
+                        const moodEmoji = moodEmojis[latestRelationshipAssessment.assessmentData.mood] || '😊';
+                        if (recentMood) recentMood.textContent = moodEmoji;
+                        if (moodSubtitle) moodSubtitle.textContent = `Last: ${latestRelationshipAssessment.assessmentData.mood}`;
+                    } else {
+                        if (recentMood) recentMood.textContent = '😊';
+                        if (moodSubtitle) moodSubtitle.textContent = 'Ready to begin';
+                    }
+                    
+
+                    
+                    // Display saved assessments
+                    if (savedAssessmentsList) {
+                        let assessmentsHTML = '';
+                        assessments.forEach(assessment => {
+                            let assessmentIcon = '📋';
+                            let assessmentTitle = assessment.summary || 'Assessment';
+                            let assessmentPreview = 'Assessment completed...';
+                            
+                            // Handle different assessment types
+                            if (assessment.type === 'addiction') {
+                                assessmentIcon = '🚬';
+                                assessmentTitle = 'Addiction Assessment';
+                                
+                                // Create summary from addiction data
+                                const addictionData = assessment.data || {};
+                                const concerns = [];
+                                if (addictionData.cigarettes && addictionData.cigarettes !== 'Never smoked') concerns.push('Smoking');
+                                if (addictionData.vapes && addictionData.vapes !== 'Never') concerns.push('Vaping');
+                                if (addictionData.alcohol_frequency && addictionData.alcohol_frequency !== 'Never') concerns.push('Alcohol');
+                                if (addictionData.recreational_drugs && addictionData.recreational_drugs !== 'Never') concerns.push('Drugs');
+                                if (addictionData.social_media_time && addictionData.social_media_time.includes('4+')) concerns.push('Social Media');
+                                
+                                if (concerns.length > 0) {
+                                    assessmentPreview = `Concerns: ${concerns.join(', ')}`;
+                                }
+                            } else {
+                                // Regular relationship assessment
+                                const intensity = assessment.assessmentData?.intensity || 0;
+                                const intensityClass = intensity <= 3 ? 'low' : intensity <= 6 ? 'medium' : 'high';
+                                const intensityText = intensity <= 3 ? 'Low' : intensity <= 6 ? 'Medium' : 'High';
+                                
+                                assessmentTitle = assessment.summary || 'Relationship Assessment';
+                                assessmentPreview = assessment.assessmentData?.message?.substring(0, 100) || 'Assessment completed...';
+                                
+                                // Add intensity badge for relationship assessments
+                                assessmentsHTML += `
+                                    <div class="saved-assessment-card" onclick="viewSavedAssessment(${assessment.id})">
+                                        <div class="saved-assessment-header">
+                                            <div class="assessment-icon">${assessmentIcon}</div>
+                                            <div class="assessment-info">
+                                                <div class="assessment-title">${assessmentTitle}</div>
+                                                <div class="assessment-date">${assessment.date} at ${assessment.time}</div>
+                                            </div>
+                                            <div class="assessment-intensity ${intensityClass}">${intensityText}</div>
+                                        </div>
+                                        <div class="assessment-preview">
+                                            ${assessmentPreview}...
+                                        </div>
+                                    </div>
+                                `;
+                                return; // Skip the duplicate addition below
+                            }
+                            
+                            // Add assessment card without intensity badge for non-relationship assessments
+                            assessmentsHTML += `
+                                <div class="saved-assessment-card" onclick="viewSavedAssessment(${assessment.id})">
+                                    <div class="saved-assessment-header">
+                                        <div class="assessment-icon">${assessmentIcon}</div>
+                                        <div class="assessment-info">
+                                            <div class="assessment-title">${assessmentTitle}</div>
+                                            <div class="assessment-date">${assessment.date} at ${assessment.time}</div>
+                                        </div>
+                                    </div>
+                                    <div class="assessment-preview">
+                                        ${assessmentPreview}...
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        savedAssessmentsList.innerHTML = assessmentsHTML;
+                    }
+                    
+                    // Update dashboard message
+                    if (dashboardMessage) {
+                        dashboardMessage.textContent = `You have ${assessments.length} saved assessment${assessments.length === 1 ? '' : 's'}. Click on any to review your guidance.`;
+                    }
+                    
+                    if (dashboardActions) {
+                        dashboardActions.innerHTML = `
+                            <button class="btn" onclick="showContent('guidance', null)">Take Another Assessment</button>
+                        `;
+                    }
+                } else {
+                    // No assessments yet
+                    if (savedAssessmentsList) {
+                        savedAssessmentsList.innerHTML = '<p style="text-align:center;color:#718096;font-style:italic;">No assessments yet. Start one now!</p>';
+                    }
+                    
+                    if (dashboardMessage) {
+                        dashboardMessage.textContent = 'Complete an assessment to start tracking your progress!';
+                    }
+                    
+                    if (dashboardActions) {
+                        dashboardActions.innerHTML = `
+                            <button class="btn" onclick="showContent('guidance', null)">Take Assessment</button>
+                        `;
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error updating dashboard stats:', error);
+            }
+        }
+
+        // View saved assessment details
+        function viewSavedAssessment(assessmentId) {
+            try {
+                const username = localStorage.getItem('heartwise_current_user');
+                if (!username) return;
+                
+                let users = JSON.parse(localStorage.getItem('heartwise_users') || '{}');
+                let userData = users[username] || { assessments: [] };
+                const assessment = userData.assessments.find(a => a.id === assessmentId);
+                
+                if (!assessment) {
+                    alert('Assessment not found');
+                    return;
+                }
+                
+                // Show assessment details in a modal or redirect to results
+                showSavedAssessmentModal(assessment);
+                
+            } catch (error) {
+                console.error('Error viewing saved assessment:', error);
+            }
+        }
+
+        // Show saved assessment modal
+        function showSavedAssessmentModal(assessment) {
+            // Create modal
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.7);
+                z-index: 2000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                animation: fadeIn 0.3s ease-out;
+            `;
+            
+            modal.innerHTML = `
+                <div style="
+                    background: white;
+                    border-radius: 20px;
+                    padding: 30px;
+                    max-width: 800px;
+                    width: 90%;
+                    max-height: 90vh;
+                    overflow-y: auto;
+                    position: relative;
+                    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+                ">
+                    <button onclick="this.closest('.modal').remove()" style="
+                        position: absolute;
+                        top: 15px;
+                        right: 20px;
+                        background: none;
+                        border: none;
+                        font-size: 24px;
+                        cursor: pointer;
+                        color: #718096;
+                    ">&times;</button>
+                    
+                    <h2 style="color: #4c51bf; margin-bottom: 20px;">${assessment.summary}</h2>
+                    <div style="color: #718096; margin-bottom: 20px; font-size: 0.9rem;">
+                        Completed on ${assessment.date} at ${assessment.time}
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <strong>Your Assessment:</strong>
+                        <ul style="margin: 10px 0; padding-left: 20px;">
+                            <li>Mood: ${assessment.assessmentData?.mood || 'Not specified'}</li>
+                            <li>Intensity: ${assessment.assessmentData?.intensity || 'Not specified'}/10</li>
+                            <li>Goals: ${assessment.assessmentData?.goals?.length || 0} selected</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="border-top: 1px solid #e2e8f0; padding-top: 20px;">
+                        <strong>Your Personalized Guidance:</strong>
+                        <div style="margin-top: 15px; line-height: 1.6;">
+                            ${assessment.guidance}
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button class="btn" onclick="this.closest('.modal').remove()">Close</button>
+                    </div>
+                </div>
+            `;
+            
+            modal.className = 'modal';
+            document.body.appendChild(modal);
+            
+            // Close modal when clicking outside
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+
+        // Add logout button to dashboard
+        function addLogoutButton() {
+            const dashboard = document.getElementById('dashboardMessage');
+            if (dashboard) {
+                const logoutBtn = document.createElement('button');
+                logoutBtn.style.cssText = `
+                    background: linear-gradient(135deg, #e53e3e, #c53030);
+                    color: white;
+                    border: none;
+                    border-radius: 8px;
+                    padding: 8px 16px;
+                    font-size: 0.9rem;
+                    font-weight: 600;
+                    cursor: pointer;
+                    margin-left: 10px;
+                    transition: all 0.3s ease;
+                `;
+                logoutBtn.textContent = 'Log Out';
+                logoutBtn.onclick = function() {
+                    localStorage.removeItem('heartwise_current_user');
+                    window.location.href = 'login.html';
+                };
+                dashboard.parentNode.insertBefore(logoutBtn, dashboard.nextSibling);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                console.log('HeartWise Enhanced app initialized');
+                
+                // Set up initial dynamic questions for full assessment
+                setupDynamicQuestions('full');
+                
+                // Add ripple effect to all interactive elements
+                addRippleEffects();
+                
+                // Initialize smooth scroll behavior
+                document.documentElement.style.scrollBehavior = 'smooth';
+                
+                // Load dashboard data
+                updateDashboardStats();
+                
+                addLogoutButton();
+                
+                console.log('App initialization complete');
+                
+            } catch (error) {
+                handleError(error, 'critical initialization');
+            }
+        });
+        
+        function addRippleEffects() {
+            const interactiveElements = document.querySelectorAll('.btn, .quick-start-card, .nav-tab');
+            
+            interactiveElements.forEach(element => {
+                element.addEventListener('click', function(e) {
+                    const ripple = document.createElement('span');
+                    const rect = element.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.cssText = `
+                        position: absolute;
+                        width: ${size}px;
+                        height: ${size}px;
+                        left: ${x}px;
+                        top: ${y}px;
+                        background: rgba(255, 255, 255, 0.3);
+                        border-radius: 50%;
+                        transform: scale(0);
+                        animation: ripple 0.6s linear;
+                        pointer-events: none;
+                    `;
+                    
+                    element.style.position = 'relative';
+                    element.style.overflow = 'hidden';
+                    element.appendChild(ripple);
+                    
+                    setTimeout(() => ripple.remove(), 600);
+                });
+            });
+        }
+        
+        // Add CSS animation for ripple effect
+        const rippleStyle = document.createElement('style');
+        rippleStyle.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(rippleStyle);
+
+        // Error handling function
+        function handleError(error, context) {
+            console.error(`Error in ${context}:`, error);
+            
+            // Show user-friendly error message
+            const message = document.createElement('div');
+            message.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(135deg, #f56565, #e53e3e);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 12px;
+                box-shadow: 0 8px 25px rgba(245, 101, 101, 0.3);
+                z-index: 1000;
+                font-weight: 600;
+                animation: slideInDown 0.5s ease-out;
+            `;
+            message.textContent = `Something went wrong. Please try again.`;
+            
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.style.opacity = '0';
+                setTimeout(() => message.remove(), 300);
+            }, 3000);
+        }
+
+        function logout() {
+            localStorage.removeItem('heartwise_current_user');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

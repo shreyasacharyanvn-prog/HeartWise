@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeartWise - Alcohol Addiction Support</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: #2d3748;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #fff, #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+
+        .addiction-nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .addiction-tab {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .addiction-tab:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .addiction-tab.active {
+            background: white;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .assessment-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .assessment-section h3 {
+            color: #4c51bf;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .question-group {
+            margin-bottom: 25px;
+        }
+
+        .question-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 1rem;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .option {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        .option:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px auto 0;
+            display: block;
+            min-width: 150px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .guidance-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #48bb78;
+        }
+
+        .guidance-section.high-risk {
+            border-left-color: #f56565;
+        }
+
+        .guidance-section.medium-risk {
+            border-left-color: #ed8936;
+        }
+
+        .guidance-section.low-risk {
+            border-left-color: #48bb78;
+        }
+
+        .guidance-title {
+            color: #2d3748;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .guidance-content {
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .guidance-tips {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .guidance-tips h4 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .tip-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border-left: 3px solid #48bb78;
+        }
+
+        .tip-icon {
+            font-size: 1.2rem;
+            min-width: 20px;
+        }
+
+        .tip-text {
+            color: #4a5568;
+            line-height: 1.5;
+        }
+
+        .emergency-contact {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .emergency-contact h4 {
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .emergency-contact p {
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .emergency-button {
+            background: white;
+            color: #e53e3e;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .emergency-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #667eea;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .main-card {
+                padding: 25px;
+                margin: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+
+            .addiction-nav {
+                gap: 10px;
+            }
+
+            .addiction-tab {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-button" onclick="window.location.href='proje.html'">← Back</button>
+    
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🍺 Alcohol Addiction Support</h1>
+            <p>Take control of your relationship with alcohol and protect your heart health. Get personalized guidance for a healthier lifestyle.</p>
+        </div>
+
+        <!-- Addiction Navigation -->
+        <div class="addiction-nav">
+            <a href="addiction-tobacco.html" class="addiction-tab">🚬 Tobacco</a>
+            <a href="addiction-alcohol.html" class="addiction-tab active">🍺 Alcohol</a>
+            <a href="addiction-drugs.html" class="addiction-tab">💊 Drugs</a>
+            <a href="addiction-behavioral.html" class="addiction-tab">🎮 Behavioral</a>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-card">
+            <div class="assessment-section">
+                <h3>🍺 Alcohol Consumption Assessment</h3>
+                <p style="margin-bottom: 20px; color: #718096;">Answer these questions to understand your alcohol consumption patterns and get personalized guidance.</p>
+                
+                <div class="question-group">
+                    <label>How often do you drink alcohol?</label>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'alcohol_frequency')">Daily</div>
+                        <div class="option" onclick="selectOption(this, 'alcohol_frequency')">Several times a week</div>
+                        <div class="option" onclick="selectOption(this, 'alcohol_frequency')">Once a week</div>
+                        <div class="option" onclick="selectOption(this, 'alcohol_frequency')">Occasionally</div>
+                        <div class="option" onclick="selectOption(this, 'alcohol_frequency')">Never</div>
+                    </div>
+                </div>
+                
+                <div class="question-group">
+                    <label>How many drinks do you typically have when you drink?</label>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'alcohol_quantity')">1-2 drinks</div>
+                        <div class="option" onclick="selectOption(this, 'alcohol_quantity')">3-4 drinks</div>
+                        <div class="option" onclick="selectOption(this, 'alcohol_quantity')">5-6 drinks</div>
+                        <div class="option" onclick="selectOption(this, 'alcohol_quantity')">7+ drinks</div>
+                        <div class="option" onclick="selectOption(this, 'alcohol_quantity')">I don't drink</div>
+                    </div>
+                </div>
+                
+                <div class="question-group">
+                    <label>Have you ever felt you should cut down on your drinking?</label>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'alcohol_control')">Yes, often</div>
+                        <div class="option" onclick="selectOption(this, 'alcohol_control')">Sometimes</div>
+                        <div class="option" onclick="selectOption(this, 'alcohol_control')">Rarely</div>
+                        <div class="option" onclick="selectOption(this, 'alcohol_control')">Never</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <label>Have people annoyed you by criticizing your drinking?</label>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'criticism')">Yes, often</div>
+                        <div class="option" onclick="selectOption(this, 'criticism')">Sometimes</div>
+                        <div class="option" onclick="selectOption(this, 'criticism')">Rarely</div>
+                        <div class="option" onclick="selectOption(this, 'criticism')">Never</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <label>Have you ever felt bad or guilty about your drinking?</label>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'guilt')">Yes, often</div>
+                        <div class="option" onclick="selectOption(this, 'guilt')">Sometimes</div>
+                        <div class="option" onclick="selectOption(this, 'guilt')">Rarely</div>
+                        <div class="option" onclick="selectOption(this, 'guilt')">Never</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <label>Have you ever had a drink first thing in the morning to steady your nerves?</label>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'morning_drink')">Yes, often</div>
+                        <div class="option" onclick="selectOption(this, 'morning_drink')">Sometimes</div>
+                        <div class="option" onclick="selectOption(this, 'morning_drink')">Rarely</div>
+                        <div class="option" onclick="selectOption(this, 'morning_drink')">Never</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <label>How much do you want to change your drinking habits?</label>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'change_desire')">Extremely motivated</div>
+                        <div class="option" onclick="selectOption(this, 'change_desire')">Very motivated</div>
+                        <div class="option" onclick="selectOption(this, 'change_desire')">Somewhat motivated</div>
+                        <div class="option" onclick="selectOption(this, 'change_desire')">Not very motivated</div>
+                        <div class="option" onclick="selectOption(this, 'change_desire')">I don't drink</div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn" onclick="generateAlcoholGuidance()">Get My Personalized Guidance</button>
+                </div>
+            </div>
+
+            <!-- Guidance Results -->
+            <div id="guidanceResults" style="display: none;">
+                <div class="guidance-section" id="guidanceContent">
+                    <!-- Dynamic content will be inserted here -->
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-secondary" onclick="resetAssessment()">Take Assessment Again</button>
+                    <button class="btn" onclick="saveToDashboard()">Save to Dashboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let assessmentData = {};
+
+        function selectOption(element, question) {
+            // Remove selection from other options in the same group
+            const options = element.parentElement.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // Select the clicked option
+            element.classList.add('selected');
+            
+            // Store the answer
+            assessmentData[question] = element.textContent;
+        }
+
+        function generateAlcoholGuidance() {
+            if (Object.keys(assessmentData).length < 7) {
+                alert('Please answer all questions before getting guidance.');
+                return;
+            }
+
+            const guidanceResults = document.getElementById('guidanceResults');
+            const guidanceContent = document.getElementById('guidanceContent');
+            
+            // Analyze responses and generate guidance
+            let riskLevel = 'low';
+            let guidanceHTML = '';
+
+            // Determine risk level based on responses (CAGE questionnaire logic)
+            let cageScore = 0;
+            if (assessmentData.alcohol_control === 'Yes, often') cageScore += 2;
+            else if (assessmentData.alcohol_control === 'Sometimes') cageScore += 1;
+            
+            if (assessmentData.criticism === 'Yes, often') cageScore += 2;
+            else if (assessmentData.criticism === 'Sometimes') cageScore += 1;
+            
+            if (assessmentData.guilt === 'Yes, often') cageScore += 2;
+            else if (assessmentData.guilt === 'Sometimes') cageScore += 1;
+            
+            if (assessmentData.morning_drink === 'Yes, often') cageScore += 2;
+            else if (assessmentData.morning_drink === 'Sometimes') cageScore += 1;
+
+            if (cageScore >= 4) {
+                riskLevel = 'high';
+            } else if (cageScore >= 2) {
+                riskLevel = 'medium';
+            }
+
+            // Additional risk factors
+            if (assessmentData.alcohol_frequency === 'Daily' || assessmentData.alcohol_quantity === '7+ drinks') {
+                riskLevel = 'high';
+            } else if (assessmentData.alcohol_frequency === 'Several times a week' || assessmentData.alcohol_quantity === '5-6 drinks') {
+                if (riskLevel === 'low') riskLevel = 'medium';
+            }
+
+            // Generate personalized guidance
+            if (riskLevel === 'high') {
+                guidanceContent.className = 'guidance-section high-risk';
+                guidanceHTML = `
+                    <h3 class="guidance-title">🚨 High Risk - Professional Help Needed</h3>
+                    <div class="guidance-content">
+                        <p>Based on your responses, you're showing signs of alcohol dependence. Professional help is strongly recommended.</p>
+                    </div>
+                    
+                    <div class="guidance-tips">
+                        <h4>🚨 Immediate Actions (This Week)</h4>
+                        <div class="tip-item">
+                            <span class="tip-icon">📞</span>
+                            <span class="tip-text">Call SAMHSA National Helpline: 1-800-662-HELP</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">👨‍⚕️</span>
+                            <span class="tip-text">Schedule an appointment with your doctor</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">🏥</span>
+                            <span class="tip-text">Consider outpatient or inpatient treatment</span>
+                        </div>
+                    </div>
+
+                    <div class="guidance-tips">
+                        <h4>🎯 Your Recovery Plan</h4>
+                        <div class="tip-item">
+                            <span class="tip-icon">📅</span>
+                            <span class="tip-text">Set a quit date within the next 7 days</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">👥</span>
+                            <span class="tip-text">Join Alcoholics Anonymous (AA) meetings</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">💊</span>
+                            <span class="tip-text">Ask about medication-assisted treatment</span>
+                        </div>
+                    </div>
+
+                    <div class="guidance-tips">
+                        <h4>💪 Coping Strategies</h4>
+                        <div class="tip-item">
+                            <span class="tip-icon">🧘</span>
+                            <span class="tip-text">Practice mindfulness and meditation</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">🏃</span>
+                            <span class="tip-text">Exercise to reduce stress and cravings</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">📱</span>
+                            <span class="tip-text">Use sobriety tracking apps</span>
+                        </div>
+                    </div>
+                `;
+            } else if (riskLevel === 'medium') {
+                guidanceContent.className = 'guidance-section medium-risk';
+                guidanceHTML = `
+                    <h3 class="guidance-title">⚠️ Medium Risk - Take Action Soon</h3>
+                    <div class="guidance-content">
+                        <p>You're showing some concerning patterns with alcohol. Here's how to prevent escalation:</p>
+                    </div>
+                    
+                    <div class="guidance-tips">
+                        <h4>🎯 Harm Reduction Strategies</h4>
+                        <div class="tip-item">
+                            <span class="tip-icon">📊</span>
+                            <span class="tip-text">Track your drinking for 2 weeks</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">🎯</span>
+                            <span class="tip-text">Set a goal to reduce by 50% this month</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">💡</span>
+                            <span class="tip-text">Identify your drinking triggers</span>
+                        </div>
+                    </div>
+
+                    <div class="guidance-tips">
+                        <h4>🔄 Moderation Plan</h4>
+                        <div class="tip-item">
+                            <span class="tip-icon">📅</span>
+                            <span class="tip-text">Week 1: Limit to 3 drinks max per session</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">📅</span>
+                            <span class="tip-text">Week 2: Limit to 2 drinks max per session</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">📅</span>
+                            <span class="tip-text">Week 3: Limit to 1 drink max per session</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">📅</span>
+                            <span class="tip-text">Week 4: Consider complete abstinence</span>
+                        </div>
+                    </div>
+
+                    <div class="guidance-tips">
+                        <h4>🛡️ Prevention Tips</h4>
+                        <div class="tip-item">
+                            <span class="tip-icon">🍽️</span>
+                            <span class="tip-text">Eat before and while drinking</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">💧</span>
+                            <span class="tip-text">Alternate alcohol with water</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">🚗</span>
+                            <span class="tip-text">Never drink and drive</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                guidanceContent.className = 'guidance-section low-risk';
+                guidanceHTML = `
+                    <h3 class="guidance-title">✅ Low Risk - Maintain Healthy Habits</h3>
+                    <div class="guidance-content">
+                        <p>Great job maintaining healthy drinking habits! Here's how to continue your positive lifestyle:</p>
+                    </div>
+                    
+                    <div class="guidance-tips">
+                        <h4>🛡️ Prevention Tips</h4>
+                        <div class="tip-item">
+                            <span class="tip-icon">📊</span>
+                            <span class="tip-text">Continue monitoring your drinking patterns</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">💪</span>
+                            <span class="tip-text">Build confidence in saying "no" to excess</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">👥</span>
+                            <span class="tip-text">Support friends who are trying to cut back</span>
+                        </div>
+                    </div>
+
+                    <div class="guidance-tips">
+                        <h4>🌟 Health Benefits You're Enjoying</h4>
+                        <div class="tip-item">
+                            <span class="tip-icon">❤️</span>
+                            <span class="tip-text">Better heart health and liver function</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">🧠</span>
+                            <span class="tip-text">Clearer thinking and better sleep</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">💰</span>
+                            <span class="tip-text">Saving money for things you enjoy</span>
+                        </div>
+                    </div>
+
+                    <div class="guidance-tips">
+                        <h4>🎯 Safe Drinking Guidelines</h4>
+                        <div class="tip-item">
+                            <span class="tip-icon">👨</span>
+                            <span class="tip-text">Men: Max 2 drinks per day</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">👩</span>
+                            <span class="tip-text">Women: Max 1 drink per day</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">📅</span>
+                            <span class="tip-text">Have alcohol-free days each week</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Add emergency contact for high risk
+            if (riskLevel === 'high') {
+                guidanceHTML += `
+                    <div class="emergency-contact">
+                        <h4>🚨 Need Immediate Help?</h4>
+                        <p>If you're experiencing severe withdrawal symptoms or need urgent support:</p>
+                        <button class="emergency-button" onclick="callEmergency()">Call Crisis Line</button>
+                    </div>
+                `;
+            }
+
+            guidanceContent.innerHTML = guidanceHTML;
+            guidanceResults.style.display = 'block';
+            
+            // Scroll to results
+            guidanceResults.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetAssessment() {
+            // Clear all selections
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // Clear data
+            assessmentData = {};
+            
+            // Hide results
+            document.getElementById('guidanceResults').style.display = 'none';
+        }
+
+        function saveToDashboard() {
+            const data = {
+                id: Date.now(), // Unique ID for the assessment
+                type: 'addiction',
+                summary: 'Alcohol Addiction Assessment',
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString(),
+                riskLevel: determineRiskLevel(),
+                assessmentData: assessmentData,
+                timestamp: new Date().toISOString(),
+                guidance: document.getElementById('guidanceContent').innerHTML
+            };
+            
+            // Get current user
+            const username = localStorage.getItem('heartwise_current_user');
+            if (!username) {
+                alert('Please log in first to save your assessment.');
+                return;
+            }
+            
+            // Get users data and add assessment to current user
+            let users = JSON.parse(localStorage.getItem('heartwise_users') || '{}');
+            if (!users[username]) {
+                users[username] = { assessments: [] };
+            }
+            if (!users[username].assessments) {
+                users[username].assessments = [];
+            }
+            
+            users[username].assessments.unshift(data); // Add to beginning of array
+            localStorage.setItem('heartwise_users', JSON.stringify(users));
+            
+            alert('Assessment results saved to dashboard! You can view them in your main dashboard.');
+        }
+
+        function determineRiskLevel() {
+            let cageScore = 0;
+            if (assessmentData.alcohol_control === 'Yes, often') cageScore += 2;
+            else if (assessmentData.alcohol_control === 'Sometimes') cageScore += 1;
+            
+            if (assessmentData.criticism === 'Yes, often') cageScore += 2;
+            else if (assessmentData.criticism === 'Sometimes') cageScore += 1;
+            
+            if (assessmentData.guilt === 'Yes, often') cageScore += 2;
+            else if (assessmentData.guilt === 'Sometimes') cageScore += 1;
+            
+            if (assessmentData.morning_drink === 'Yes, often') cageScore += 2;
+            else if (assessmentData.morning_drink === 'Sometimes') cageScore += 1;
+
+            if (cageScore >= 4) return 'high';
+            if (cageScore >= 2) return 'medium';
+            return 'low';
+        }
+
+        function callEmergency() {
+            alert('Emergency Resources:\n\n📞 SAMHSA National Helpline: 1-800-662-HELP\n🏥 Emergency: 911\n💬 Crisis Text Line: Text HOME to 741741\n🍺 Alcoholics Anonymous: Find local meetings');
+        }
+    </script>
+</body>
+</html>

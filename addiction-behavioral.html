@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeartWise - Behavioral Addiction Support</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 20px 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .addiction-nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .addiction-tab {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 12px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .addiction-tab:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+        }
+
+        .addiction-tab.active {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .assessment-section h3 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .assessment-section p {
+            margin-bottom: 30px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .question-group {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;
+            background: #fafafa;
+        }
+
+        .question-group h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .option:hover {
+            border-color: #4CAF50;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.2);
+        }
+
+        .option.selected {
+            background: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .guidance-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .guidance-section h3 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .guidance-section p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .guidance-section ul {
+            margin: 20px 0;
+            padding-left: 20px;
+        }
+
+        .guidance-section li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .risk-high {
+            border-left: 5px solid #dc3545;
+            padding-left: 20px;
+        }
+
+        .risk-medium {
+            border-left: 5px solid #ffc107;
+            padding-left: 20px;
+        }
+
+        .risk-low {
+            border-left: 5px solid #28a745;
+            padding-left: 20px;
+        }
+
+        .emergency-section {
+            background: #dc3545;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .emergency-section button {
+            background: white;
+            color: #dc3545;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 60px 15px 30px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-card {
+                padding: 25px;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .addiction-nav {
+                gap: 10px;
+            }
+            
+            .addiction-tab {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-button" onclick="window.location.href='proje.html'">← Back</button>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🎮 Behavioral Addiction Support</h1>
+            <p>Break free from compulsive behaviors and regain control of your life. Get personalized guidance and support for your journey to healthier habits.</p>
+        </div>
+
+        <div class="addiction-nav">
+            <a href="addiction-tobacco.html" class="addiction-tab">🚬 Tobacco</a>
+            <a href="addiction-alcohol.html" class="addiction-tab">🍺 Alcohol</a>
+            <a href="addiction-drugs.html" class="addiction-tab">💊 Drugs</a>
+            <a href="addiction-behavioral.html" class="addiction-tab active">🎮 Behavioral</a>
+        </div>
+
+        <div class="main-card">
+            <div class="assessment-section">
+                <h3>🎮 Behavioral Addiction Assessment</h3>
+                <p>Answer these questions to understand your behavioral patterns and get personalized guidance for breaking compulsive habits.</p>
+
+                <div class="question-group">
+                    <h4>What types of behavioral addictions do you struggle with?</h4>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'behaviors')" data-value="gaming">🎮 Gaming</div>
+                        <div class="option" onclick="selectOption(this, 'behaviors')" data-value="gambling">🎰 Gambling</div>
+                        <div class="option" onclick="selectOption(this, 'behaviors')" data-value="shopping">🛒 Shopping</div>
+                        <div class="option" onclick="selectOption(this, 'behaviors')" data-value="social_media">📱 Social Media</div>
+                        <div class="option" onclick="selectOption(this, 'behaviors')" data-value="pornography">🔞 Pornography</div>
+                        <div class="option" onclick="selectOption(this, 'behaviors')" data-value="exercise">💪 Exercise</div>
+                        <div class="option" onclick="selectOption(this, 'behaviors')" data-value="food">🍔 Food</div>
+                        <div class="option" onclick="selectOption(this, 'behaviors')" data-value="multiple">Multiple</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <h4>How much time do you spend on these behaviors daily?</h4>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'time_spent')" data-value="less_than_1">Less than 1 hour</div>
+                        <div class="option" onclick="selectOption(this, 'time_spent')" data-value="1_to_3">1-3 hours</div>
+                        <div class="option" onclick="selectOption(this, 'time_spent')" data-value="3_to_6">3-6 hours</div>
+                        <div class="option" onclick="selectOption(this, 'time_spent')" data-value="more_than_6">More than 6 hours</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <h4>How long have you been engaging in these behaviors?</h4>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'duration')" data-value="less_than_6_months">Less than 6 months</div>
+                        <div class="option" onclick="selectOption(this, 'duration')" data-value="6_months_to_1_year">6 months to 1 year</div>
+                        <div class="option" onclick="selectOption(this, 'duration')" data-value="1_to_3_years">1-3 years</div>
+                        <div class="option" onclick="selectOption(this, 'duration')" data-value="more_than_3_years">More than 3 years</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <h4>Have you tried to stop or reduce these behaviors?</h4>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'quit_attempts')" data-value="never_tried">Never tried</div>
+                        <div class="option" onclick="selectOption(this, 'quit_attempts')" data-value="tried_once">Tried once</div>
+                        <div class="option" onclick="selectOption(this, 'quit_attempts')" data-value="tried_multiple">Tried multiple times</div>
+                        <div class="option" onclick="selectOption(this, 'quit_attempts')" data-value="currently_trying">Currently trying</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <h4>Do you experience withdrawal symptoms when trying to stop?</h4>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'withdrawal')" data-value="none">None</div>
+                        <div class="option" onclick="selectOption(this, 'withdrawal')" data-value="mild">Mild (restlessness, irritability)</div>
+                        <div class="option" onclick="selectOption(this, 'withdrawal')" data-value="moderate">Moderate (anxiety, mood swings)</div>
+                        <div class="option" onclick="selectOption(this, 'withdrawal')" data-value="severe">Severe (depression, physical symptoms)</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <h4>How much do these behaviors interfere with your daily life?</h4>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'life_impact')" data-value="minimal">Minimal interference</div>
+                        <div class="option" onclick="selectOption(this, 'life_impact')" data-value="moderate">Moderate interference</div>
+                        <div class="option" onclick="selectOption(this, 'life_impact')" data-value="significant">Significant interference</div>
+                        <div class="option" onclick="selectOption(this, 'life_impact')" data-value="severe">Severe interference</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <h4>How motivated are you to change these behaviors?</h4>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this, 'motivation')" data-value="not_motivated">Not motivated</div>
+                        <div class="option" onclick="selectOption(this, 'motivation')" data-value="somewhat_motivated">Somewhat motivated</div>
+                        <div class="option" onclick="selectOption(this, 'motivation')" data-value="motivated">Motivated</div>
+                        <div class="option" onclick="selectOption(this, 'motivation')" data-value="highly_motivated">Highly motivated</div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn" onclick="generateBehavioralGuidance()">Get My Personalized Guidance</button>
+                </div>
+            </div>
+
+            <div id="guidanceResults" style="display: none;">
+                <div class="guidance-section" id="guidanceContent">
+                    <!-- Dynamic content will be inserted here -->
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-secondary" onclick="resetAssessment()">Take Assessment Again</button>
+                    <button class="btn" onclick="saveToDashboard()">Save to Dashboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let assessmentData = {};
+
+        function selectOption(element, question) {
+            // Remove previous selection from this question group
+            const questionGroup = element.closest('.question-group');
+            questionGroup.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Select this option
+            element.classList.add('selected');
+            assessmentData[question] = element.getAttribute('data-value');
+        }
+
+        function generateBehavioralGuidance() {
+            // Check if all questions are answered
+            const requiredQuestions = ['behaviors', 'time_spent', 'duration', 'quit_attempts', 'withdrawal', 'life_impact', 'motivation'];
+            const unanswered = requiredQuestions.filter(q => !assessmentData[q]);
+            
+            if (unanswered.length > 0) {
+                alert('Please answer all questions before generating guidance.');
+                return;
+            }
+
+            const riskLevel = determineRiskLevel();
+            const guidance = generateGuidanceContent(riskLevel);
+            
+            document.getElementById('guidanceContent').innerHTML = guidance;
+            document.getElementById('guidanceResults').style.display = 'block';
+            
+            // Scroll to results
+            document.getElementById('guidanceResults').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function determineRiskLevel() {
+            let score = 0;
+            
+            // Time spent scoring
+            if (assessmentData.time_spent === 'more_than_6') score += 4;
+            else if (assessmentData.time_spent === '3_to_6') score += 3;
+            else if (assessmentData.time_spent === '1_to_3') score += 2;
+            else score += 1;
+            
+            // Duration scoring
+            if (assessmentData.duration === 'more_than_3_years') score += 4;
+            else if (assessmentData.duration === '1_to_3_years') score += 3;
+            else if (assessmentData.duration === '6_months_to_1_year') score += 2;
+            else score += 1;
+            
+            // Withdrawal scoring
+            if (assessmentData.withdrawal === 'severe') score += 4;
+            else if (assessmentData.withdrawal === 'moderate') score += 3;
+            else if (assessmentData.withdrawal === 'mild') score += 2;
+            else score += 1;
+            
+            // Life impact scoring
+            if (assessmentData.life_impact === 'severe') score += 4;
+            else if (assessmentData.life_impact === 'significant') score += 3;
+            else if (assessmentData.life_impact === 'moderate') score += 2;
+            else score += 1;
+            
+            // Quit attempts scoring
+            if (assessmentData.quit_attempts === 'never_tried') score += 1;
+            else if (assessmentData.quit_attempts === 'tried_once') score += 2;
+            else if (assessmentData.quit_attempts === 'tried_multiple') score += 3;
+            else score += 2;
+            
+            // Motivation scoring (inverse)
+            if (assessmentData.motivation === 'not_motivated') score += 4;
+            else if (assessmentData.motivation === 'somewhat_motivated') score += 3;
+            else if (assessmentData.motivation === 'motivated') score += 2;
+            else score += 1;
+
+            if (score >= 18) return 'high';
+            else if (score >= 12) return 'medium';
+            else return 'low';
+        }
+
+        function generateGuidanceContent(riskLevel) {
+            let content = '';
+            
+            if (riskLevel === 'high') {
+                content = `
+                    <div class="risk-high">
+                        <h3>🚨 High Risk - Immediate Action Required</h3>
+                        <p>Your behavioral patterns indicate a high level of addiction that requires professional intervention and immediate attention.</p>
+                        
+                        <h4>Immediate Steps:</h4>
+                        <ul>
+                            <li><strong>Seek Professional Help:</strong> Contact a licensed therapist or addiction counselor specializing in behavioral addictions</li>
+                            <li><strong>Consider Inpatient Treatment:</strong> For severe cases, residential treatment programs may be necessary</li>
+                            <li><strong>Medical Evaluation:</strong> Consult with a psychiatrist for potential medication-assisted treatment</li>
+                            <li><strong>Support Groups:</strong> Join 12-step programs like Gamblers Anonymous or similar behavioral addiction groups</li>
+                        </ul>
+                        
+                        <h4>Professional Resources:</h4>
+                        <ul>
+                            <li>National Problem Gambling Helpline: 1-800-522-4700</li>
+                            <li>Gaming Addiction Support Groups</li>
+                            <li>Behavioral Health Treatment Centers</li>
+                            <li>Online Therapy Platforms (BetterHelp, Talkspace)</li>
+                        </ul>
+                        
+                        <h4>Emergency Support:</h4>
+                        <p>If you're experiencing severe distress, thoughts of self-harm, or immediate crisis, please call emergency services or a crisis hotline immediately.</p>
+                    </div>
+                `;
+            } else if (riskLevel === 'medium') {
+                content = `
+                    <div class="risk-medium">
+                        <h3>⚠️ Medium Risk - Structured Intervention Needed</h3>
+                        <p>Your behavioral patterns show moderate addiction that can be managed with structured intervention and support.</p>
+                        
+                        <h4>Recommended Actions:</h4>
+                        <ul>
+                            <li><strong>Professional Counseling:</strong> Regular sessions with a therapist specializing in behavioral addictions</li>
+                            <li><strong>Behavioral Therapy:</strong> Cognitive Behavioral Therapy (CBT) or Dialectical Behavior Therapy (DBT)</li>
+                            <li><strong>Support Groups:</strong> Regular attendance at peer support meetings</li>
+                            <li><strong>Digital Detox:</strong> Implement strict time limits and usage tracking</li>
+                        </ul>
+                        
+                        <h4>Self-Help Strategies:</h4>
+                        <ul>
+                            <li>Set strict daily time limits for problematic behaviors</li>
+                            <li>Use apps to track and limit usage</li>
+                            <li>Find alternative activities and hobbies</li>
+                            <li>Practice mindfulness and stress management techniques</li>
+                        </ul>
+                        
+                        <h4>Resources:</h4>
+                        <ul>
+                            <li>Online addiction recovery programs</li>
+                            <li>Self-help books on behavioral addictions</li>
+                            <li>Meditation and mindfulness apps</li>
+                            <li>Family and friends support network</li>
+                        </ul>
+                    </div>
+                `;
+            } else {
+                content = `
+                    <div class="risk-low">
+                        <h3>✅ Low Risk - Prevention and Awareness</h3>
+                        <p>Your behavioral patterns show low risk, but it's important to maintain awareness and implement preventive measures.</p>
+                        
+                        <h4>Preventive Actions:</h4>
+                        <ul>
+                            <li><strong>Monitor Usage:</strong> Keep track of time spent on potentially problematic behaviors</li>
+                            <li><strong>Set Boundaries:</strong> Establish clear limits and stick to them</li>
+                            <li><strong>Balance Activities:</strong> Ensure diverse interests and hobbies</li>
+                            <li><strong>Regular Check-ins:</strong> Periodically assess your relationship with these behaviors</li>
+                        </ul>
+                        
+                        <h4>Healthy Habits:</h4>
+                        <ul>
+                            <li>Practice time management and scheduling</li>
+                            <li>Engage in physical activity and outdoor recreation</li>
+                            <li>Maintain strong social connections</li>
+                            <li>Develop stress management techniques</li>
+                        </ul>
+                        
+                        <h4>Warning Signs to Watch:</h4>
+                        <ul>
+                            <li>Increasing time spent on behaviors</li>
+                            <li>Neglecting responsibilities or relationships</li>
+                            <li>Feeling irritable when unable to engage</li>
+                            <li>Hiding or lying about behavior</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            return content;
+        }
+
+        function resetAssessment() {
+            assessmentData = {};
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            document.getElementById('guidanceResults').style.display = 'none';
+            document.getElementById('guidanceContent').innerHTML = '';
+        }
+
+        function saveToDashboard() {
+            const data = {
+                id: Date.now(), // Unique ID for the assessment
+                type: 'addiction',
+                summary: 'Behavioral Addiction Assessment',
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString(),
+                riskLevel: determineRiskLevel(),
+                assessmentData: assessmentData,
+                timestamp: new Date().toISOString(),
+                guidance: document.getElementById('guidanceContent').innerHTML
+            };
+            
+            // Get current user
+            const username = localStorage.getItem('heartwise_current_user');
+            if (!username) {
+                alert('Please log in first to save your assessment.');
+                return;
+            }
+            
+            // Get users data and add assessment to current user
+            let users = JSON.parse(localStorage.getItem('heartwise_users') || '{}');
+            if (!users[username]) {
+                users[username] = { assessments: [] };
+            }
+            if (!users[username].assessments) {
+                users[username].assessments = [];
+            }
+            
+            users[username].assessments.unshift(data); // Add to beginning of array
+            localStorage.setItem('heartwise_users', JSON.stringify(users));
+            
+            alert('Assessment results saved to dashboard! You can view them in your main dashboard.');
+        }
+
+        function callEmergency() {
+            if (confirm('Are you in immediate crisis? This will connect you to emergency services.')) {
+                window.location.href = 'tel:911';
+            }
+        }
+    </script>
+</body>
+</html>
